@@ -8,6 +8,7 @@
   },
   "autoCompactWindow": 400000,
   "plansDirectory": ".claude/plans",
+  "outputStyle": "repo:debrief",
   "extraKnownMarketplaces": {
     "ion-repo": {
       "source": {

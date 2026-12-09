@@ -14,11 +14,11 @@ Backend Python CLI in `backend/`.
 
 ## Language
 - Talk with the user in French; docs, commits, comments, tickets, user-read text too.
-- Identifiers always English; `docs/backlog/` keywords (`Type`, `Status`, `todo`, section titles) too.
+- Identifiers always English; `docs/backlog/` keywords (`Type`, `Priority`, `Status`, `todo`) too.
 
 ## State
 - README describes the project now: a command, setting, route or run change updates it in the same branch.
-- `docs/backlog/`, only work list (`/repo:backlog`): `backlog.md` (open `ion-score#T-NN` by priority, format in its `README.md`), `done.md`, `rejected.md`, `urgent.md` (human-only).
+- `docs/backlog/`, only work list (`/repo:backlog`): `tickets/` (a file per open `ion-score#T-NN`, format in `how-to.md`; list: `ion repo backlog`), `releases/` (a file per planned release), `README.md` (index, next free ID), `done.md`, `rejected.md`, `urgent.md` (human-only).
 - `.claude/` committed: `settings.json`, `skills/`, `rules/`, `hooks/`, `plans/`; ignored: `settings.local.json`, `worktrees/`, `memory/`, `sessions/`.
 - `charter.toml`: checked rules, budgets. `waivers.toml`: deviations. `.copier-answers.yml`: settings, via `ion repo set` only.
 

@@ -23,6 +23,12 @@ files = ["backend/*.py", "backend/**/*.py"]
 [bans.forbidden-tools]
 id = "UV-PODMAN"
 
+# One version per component of the stack (Python, Node.js, PostgreSQL, Redis), the same in
+# Containerfiles, compose files, CI, `.nvmrc`, `.python-version`, `engines` and docs/versions.md.
+[bans.stack-versions]
+id = "VERSIONS"
+doc = "docs/versions.md"
+
 # References to an audit report ("audit H36", "(CART-06)") rot with it. Add to `prefixes` the
 # prefixes of the project's audit findings as they come.
 [bans.audit-references]
@@ -36,3 +42,21 @@ files = ["backend/*.py", "backend/**/*.py"]
 suffixes = [".py", ".ts", ".tsx", ".vue", ".astro", ".css", ".mjs"]
 # The grid came from ion-repo with twelve files over 300 lines: split them, then lower this.
 budget = 12
+
+# Names of module constants: no bare word, durations with their unit, no two shared homonyms.
+[ratchets.constant-names]
+id = "CONSTANTS"
+files = ["backend/*.py", "backend/**/*.py"]
+# Debt found by the ion-repo update of 2026-12-09: lower it as the code is fixed.
+budget = 2
+
+[ratchets.constant-units]
+id = "CONSTANTS"
+files = ["backend/*.py", "backend/**/*.py"]
+# Debt found by the ion-repo update of 2026-12-09: lower it as the code is fixed.
+budget = 6
+
+[ratchets.constant-homonyms]
+id = "CONSTANTS"
+files = ["backend/*.py", "backend/**/*.py"]
+budget = 0

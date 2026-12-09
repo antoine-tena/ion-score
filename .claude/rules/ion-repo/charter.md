@@ -19,6 +19,13 @@ Norm for new code, humans and agents. Stack rules sit beside this file, loaded o
 - **[VOCABULARY]** Code in English, domain words; user-read text in project language. URLs are public, may differ from code.
 - **[BOOLEANS]** Prefix: `is_`, `has_`, `should_`, `can_` in Python (`is_active`).
 - **[CASE]** Classes PascalCase; constants `UPPER_SNAKE_CASE`; Python functions/variables snake_case; files per language convention.
+- **[CONSTANTS]** Understood where read, definition closed; the further away it is read, the more the name says.
+  - `UPPER_SNAKE_CASE`: module value fixed when written, never changed. Not: state, run-time value, name a framework imposes, generated code. Name it only if the name teaches something; closed set of codes: enum.
+  - Read in its own file: subject + qualifier (`SWIPE_MIN_PX`). Read elsewhere: domain first (`RANKING_PODIUM_SIZE`), never two shared homonyms (checked). Front and back: one source, through the contract.
+  - New code: `DOMAIN_SUBJECT_BOUND_UNIT` (`CART_HOLD_MAX_MINUTES`; `MIN`, `MAX`, `DEFAULT`, `FALLBACK` after the subject), except imposed keys, `…_MAX_LENGTH`.
+  - Unit last unless the type carries it: `_MS`, `_SECONDS`, `_DAYS`, `_CENTS`, `_PX`, `_BYTES`, `_PERCENT` (0-100), `_RATIO` (0-1), `_AT` instant, `_DATE` day, `_COUNT` (durations checked).
+  - Suffix tells the shape: plural collection, `X_BY_Y` table, `_PATTERN`, `_PATH`, `_URL`, `_KEY`, `_CLASS`, `_MESSAGE`, `_LABEL`; never the technical type (`_LIST`), never a bare word (`LABEL`, `W`), even private (checked).
+  - Role, not value (`ERROR_COLOR`, not `RED`), except palettes, physical facts. A switch is named after its effect (`IS_…`, `…_STARTS_AT`, `…_ENDS_AT`). Same meaning: one definition; values equal by chance stay apart. Renaming never changes a stored value.
 
 ## Values
 - **[NO-MAGIC-VALUES]** No business literal (status, role, threshold, delay, price, colour, repeated column name): Python: `enum.StrEnum` or named module constant. Allowed: `0`, `1`, `-1`, `""`, `None`, indexes, test literals.
@@ -35,6 +42,7 @@ Norm for new code, humans and agents. Stack rules sit beside this file, loaded o
 - **[AUDIT-REFERENCES]** Comments state the constraint in present tense, no history, no audit or finding reference ("audit H36", "(CART-06)"); history goes in the commit message (checked).
 
 ## Dependencies, tools
+- **[VERSIONS]** One version per stack component (Python, Node.js, PostgreSQL, Redis), the same in Containerfiles, compose files, CI, `.nvmrc`, `.python-version`, `engines` and the table of `docs/versions.md`; raise it everywhere in one commit (checked, pre-commit and CI).
 - **[UV-PODMAN]** Python via uv (`uv add`, `uv run`, `uv tool install`), never pip, pipx, `requirements.txt`. Containers via podman (`Containerfile`, `compose.yaml`, `podman-compose`), never docker, `Dockerfile`, `docker-compose.yml` (checked).
 - **[LOCKED-DEPENDENCIES]** Committed lockfile (`uv.lock`); CI installs frozen, fails on drift.
 - **[NEW-DEPENDENCY]** Justify in its commit: maintained (release under a year old), compatible licence, no existing equivalent, name not close to a known package (typosquatting). Upgrades: `ion repo update` (`--major` for majors), one branch per pass; Dependabot only proposes security fixes.
