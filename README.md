@@ -83,8 +83,8 @@ Avec Claude Code, le skill `/repo:update` fait tout : l'outil ion-repo, puis le 
 
 ## Suivi du travail
 
-Ce qui reste à faire est dans [`docs/backlog/`](docs/backlog/) : `backlog.md` (les tickets, par
-priorité), `done.md` (ceux qui sont faits), `rejected.md` (ce qui a été refusé) et `urgent.md` (ce que seul un humain peut faire).
+Ce qui reste à faire est dans [`docs/backlog/`](docs/backlog/) : `tickets/` (un fichier par
+ticket), `releases/` (un fichier par version prévue), `done.md` (ceux qui sont faits), `rejected.md` (ce qui a été refusé) et `urgent.md` (ce que seul un humain peut faire).
 
 ## Contribuer
 
