@@ -2,6 +2,8 @@
 
 Le moteur de règles de la famille Ion : les règles sourcées et la note.
 
+*Un outil de la famille Ion : les outils qui accompagnent chaque projet, de sa naissance à sa lumière.*
+
 ## Démarrage rapide
 
 Après le clone, depuis la racine du dépôt (prérequis : [uv](https://docs.astral.sh/uv/)) :
