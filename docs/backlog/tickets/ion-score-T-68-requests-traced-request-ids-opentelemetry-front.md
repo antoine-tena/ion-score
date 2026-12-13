@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: M · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/observability, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-261 (ion-repo v0.6.37, "Errors and logs you can follow"); kiln score ideas of 24 October 2026 (Observability), made a ticket on 25 October 2026
   at antoine's request
 

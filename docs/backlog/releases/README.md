@@ -6,6 +6,25 @@ numbers are ion-repo's former ones, not versions of ion-score, and no ticket her
 yet (`/repo:backlog plan`). "Below", "the next release" and the like refer to that former plan. The
 ideas behind them: ion-repo's `docs/backlog/kiln-score-the-thesis.md`.
 
+## Order of work
+
+Decided 2026-12-13 from the tickets' `Touches` (each rule ticket now names its theme folder,
+`rules/<theme>`). Until then everything touches `detectors.py`, so nothing runs in parallel.
+
+1. **ion-score#T-01** (in progress, branch `feat/grid-from-ion-repo`): the grid arrives. Everything waits for it.
+2. **ion-score#T-03**: the twelve files under 300 lines, `detectors.py`, `score.py` and `fix.py` first. After it, two rule tickets of different themes no longer meet in one file.
+3. **The engine, one at a time** (they change how every rule is written): ion-score#T-16 (rules that test themselves), ion-score#T-23 (rules that say what they mean), ion-score#T-24 (syntax engine), ion-score#T-25 (mature tools as detectors), ion-score#T-31 (the number that can't lie).
+4. **Themes, three at once at most, never two of the same `rules/<theme>`**, in this order of groups:
+   - `ci-cd` (ion-score#T-40 then T-41, T-42, T-43, then the other CIs T-116, T-131), alongside `containers` (T-36 to T-39) and `supply-chain` (T-32 to T-34, T-100);
+   - `code-standards` (T-26, T-27, T-50 to T-53, T-101 after T-24 and T-25), `tests` (T-21, T-44, T-45), `app-security` (T-28, T-29, T-48, T-49);
+   - `api-typing`, `architecture`, `data-migrations`;
+   - `background-tasks`, `concurrency`, `cache`, `performance`, `errors-logs`, `observability`;
+   - `front-accessibility`, `operations`, `structure`, `docs-tracking`;
+   - `personal-data`, `business-domain`, `git-versions`, `ai-assisted`.
+   Within one theme, tickets go one after the other.
+5. **Stack reads and their packs** (ion-score#T-108 to T-141, T-93 to T-97): each read before its pack, after the engine and after `ci-cd` for the CI ones. They add new theme folders: one stack at a time unless their folders differ.
+6. **Cli, report and packaging tickets** (ion-score#T-117, T-132 to T-134, T-142 and the like): `cli`, `show`, `packaging`, disjoint from the rules, so they can run beside a rule ticket.
+
 ## Former ion-repo releases
 
 ### v0.5.11 · Rules that test themselves

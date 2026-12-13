@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/data-migrations, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-253 (ion-repo v0.6.34, "Data and migrations"); kiln score ideas of 24 October 2026 (Every ecosystem, Mature tools as detectors, Data
   and migrations), made a ticket on 25 October 2026 at antoine's request
 

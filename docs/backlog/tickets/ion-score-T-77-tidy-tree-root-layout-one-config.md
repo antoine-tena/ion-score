@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/structure, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-270 (ion-repo v0.6.42, "A tree anyone can find their way in"); kiln score ideas of 24 October 2026 (Every ecosystem, Every forge, CI, host and
   machine, The detection engine, Structure), made a ticket on 25 October 2026 at antoine's request
 

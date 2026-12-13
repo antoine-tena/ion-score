@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/structure, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-274 (ion-repo v0.6.44, "Set up in one command"); kiln score ideas of 24 October 2026 (Every forge, CI, host and machine, Operations,
   Developer experience), made a ticket on 25 October 2026 at antoine's request
 

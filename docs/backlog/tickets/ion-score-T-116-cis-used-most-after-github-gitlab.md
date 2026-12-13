@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/ci-cd, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-316 (ion-repo v0.8.1, "The CIs used most after GitHub's and GitLab's"); kiln score ideas of 24 October 2026 (Every forge, CI, host and machine, Nothing to do,
   Outputs and integrations), made a ticket on 25 October 2026 at antoine's request; cut in four the
   same day (ion-score#T-131 to ion-score#T-133)

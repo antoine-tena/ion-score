@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: M · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/tests, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-203 (ion-repo v0.5.16, "Tests at the lowest token cost"); kiln score ideas of 24 October 2026 (The roadmap for Claude, Tests), made a ticket on
   25 October 2026 at antoine's request
 

@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/front-accessibility, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-263 (ion-repo v0.6.38, "An accessible front, in every language"); kiln score ideas of 24 October 2026 (Front, accessibility and i18n), made a ticket on
   25 October 2026 at antoine's request
 

@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: M · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors, packaging); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/code-standards, detectors, packaging); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-297 (ion-repo v0.6.60, "Libraries and CLIs that publish cleanly"); kiln score ideas of 24 October 2026 (Packaging and publishing), made a ticket on 25
   October 2026 at antoine's request
 

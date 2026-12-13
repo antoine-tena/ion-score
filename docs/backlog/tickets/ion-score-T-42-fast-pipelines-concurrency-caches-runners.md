@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/ci-cd, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-232 (ion-repo v0.6.22, "Fast and safe pipelines"); kiln score ideas of 24 October 2026 (CI/CD), made a ticket on 25 October 2026 at
   antoine's request
 

@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/app-security, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-241 (ion-repo v0.6.29, "Code that can be attacked"); kiln score ideas of 24 October 2026 (The detection engine, Application security), made
   a ticket on 25 October 2026 at antoine's request
 

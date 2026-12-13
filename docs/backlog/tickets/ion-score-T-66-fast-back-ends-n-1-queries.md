@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/performance, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-259 (ion-repo v0.6.36, "Fast back ends: caches and queries"); kiln score ideas of 24 October 2026 (Performance), made a ticket on 25 October 2026 at
   antoine's request
 
