@@ -863,3 +863,10 @@ def test_the_proof_starts_what_the_services_wait_for() -> None:
         "        condition: service_healthy\n"
     )
     assert containers._with_dependencies(text, ["worker"]) == ["worker", "backend", "migrate"]
+
+
+def test_a_rule_without_a_detector_still_runs_its_converter(tmp_path: Path) -> None:
+    """DEAD-CODE is on trial and has no detector: `ion repo fix --rule` must not crash on it."""
+    root = make(tmp_path, {"pyproject.toml": "[tool.ruff]\n", "a.py": "x = 1\n"})
+    assert not RULES["DEAD-CODE"].detector
+    assert not fix._closed(root, RULES["DEAD-CODE"])
