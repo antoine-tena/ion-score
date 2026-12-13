@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/docs-tracking, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-273 (ion-repo v0.6.43, "Docs that tell the truth"); kiln score ideas of 24 October 2026 (Docs and tracking, AI-assisted development), made
   a ticket on 25 October 2026 at antoine's request
 

@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: M · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/supply-chain, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-224 (ion-repo v0.6.17, "Nothing runs that you didn't pin"); kiln score ideas of 24 October 2026 (Supply chain), made a ticket on 25 October 2026
   at antoine's request
 

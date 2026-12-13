@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/code-standards, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-216 (ion-repo v0.6.12, "Code standards a linter proves"); kiln score ideas of 24 October 2026 (Code standards), made a ticket on 25 October 2026
   at antoine's request
 

@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/supply-chain, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-222 (ion-repo v0.6.16, "Locks and installs you can trust"); kiln score ideas of 24 October 2026 (One model of the repo, Every ecosystem, Every
   forge, CI, host and machine, The detection engine, Supply chain), made a ticket on 25 October 2026
   at antoine's request

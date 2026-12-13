@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: M · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules/personal-data, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-275 (ion-repo v0.6.45, "Personal data, the GDPR way"); kiln score ideas of 24 October 2026 (One model of the repo, Application security),
   made a ticket on 25 October 2026 at antoine's request
 
