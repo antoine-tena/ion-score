@@ -352,7 +352,9 @@ def _reset(root: Path) -> None:
 
 def _closed(root: Path, rule: Rule) -> bool:
     """An earlier converter closed the rule too (the minimal CI runs the linters): nothing left
-    to add."""
+    to add. A rule on trial has no detector yet: nothing tells, so its converter runs."""
+    if not rule.detector:
+        return False
     return detectors.detect(rule.detector, read_repo(root)).status != detectors.FAIL
 
 
