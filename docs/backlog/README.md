@@ -7,10 +7,11 @@ Everything left to do on score, one file per ticket in [tickets/](tickets/), one
 
 North star: **Chaque règle sourcée et notée**.
 
-**Next free: ion-score#T-7.**
+**Next free: ion-score#T-143.**
 
 Open tickets, one line each: `ion repo backlog`.
 
 ## Releases
 
-None planned yet (`/repo:backlog plan`).
+None planned yet (`/repo:backlog plan`). The themes brought over from ion-repo: [plan
+notes](releases/README.md).
