@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-26
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-336 (ion-repo v0.6.57, "JavaScript beyond Nuxt: the Node back ends"); split from ion-score#T-95 by the framework coverage review of 26 October 2026, at antoine's
   request (the most used frameworks of the 2025 surveys checked against the plan): the Node back
   ends get their own release instead of a share of the fronts'

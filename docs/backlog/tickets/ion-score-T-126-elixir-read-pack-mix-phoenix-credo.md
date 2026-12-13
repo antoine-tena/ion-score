@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-326 (ion-repo v0.7.22, "Elixir repos, read and packed"); split from ion-score#T-113 and ion-score#T-114 on 25 October 2026, one stack per ticket (kiln score ideas
   of 24 October 2026: Every ecosystem, Stack packs)
 

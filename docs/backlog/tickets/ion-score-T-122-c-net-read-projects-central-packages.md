@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-322 (ion-repo v0.7.6, "C# and .NET repos, read"); split from ion-score#T-110 on 25 October 2026, one stack per ticket (kiln score ideas of 24
   October 2026: Every ecosystem, API, contracts and typing, Supply chain)
 

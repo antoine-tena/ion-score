@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-26
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-340 (ion-repo v0.7.20, "Game repos, read and packed"); stack coverage review of 26 October 2026, at antoine's request ("sois sûr que kiln
   couvre bien tout"): Lua at 9 % of the 2025 Stack Overflow survey and game repos had two boxes in
   ion-repo#T-300, nothing that read them

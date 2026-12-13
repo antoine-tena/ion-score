@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: M · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, model, cli); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-199 (ion-repo v0.5.13, "The grid grows: the exact rules first, three new themes"); kiln score ideas of 24 October 2026 (Git and versions, Licensing, Infrastructure as
   code, Data science), made a ticket on 25 October 2026 at antoine's request
 

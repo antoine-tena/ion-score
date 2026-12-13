@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-17
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, model, cli); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-141 (ion-repo v0.5.13, "The grid grows: the exact rules first, three new themes"); vision of 17 October 2026 (the 23 themes); ion-repo#T-52, ion-repo#T-78, ion-repo#T-92, ion-repo#T-93, ion-repo#T-101, ion-repo#T-102,
   ion-repo#T-103 and ion-repo#T-105 merged here, as rules
 

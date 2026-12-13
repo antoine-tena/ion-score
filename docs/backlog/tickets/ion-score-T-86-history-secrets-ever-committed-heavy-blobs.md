@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-279 (ion-repo v0.6.47, "History: what every clone carries"); kiln score ideas of 24 October 2026 (One model of the repo, Speed, History, forge and
   registries, The roadmap for Claude, Git and versions), made a ticket on 25 October 2026 at
   antoine's request

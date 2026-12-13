@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-308 (ion-repo v0.7.12, "Go repos, read"); kiln score ideas of 24 October 2026 (Every ecosystem, Mature tools as detectors,
   Concurrency, Errors and logs, Supply chain), made a ticket on 25 October 2026 at antoine's
   request; one stack per ticket from the same day (Rust in ion-score#T-120)

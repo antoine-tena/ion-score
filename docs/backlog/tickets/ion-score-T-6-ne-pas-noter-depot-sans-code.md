@@ -5,7 +5,7 @@
 - **Opened**: 2026-12-10
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium · agy gemini-4-hydrogen medium
-- **Touches**: backend ion_score (faits, 4 règles) ; migration no ; API contract no ; front —
+- **Touches**: backend ion_score (facts, score, rules) ; migration no ; API contract no ; front —
 - **Origin**: constat du 2026-12-10 sur `ion-design`, reproduit le même jour
 
 Un dépôt sans code (plugin Claude Code fait de Markdown, `backend` et `frontend` à `none`) se voit
