@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (score, facts, cli); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-317 (ion-repo v0.8.5, "Monorepos and big trees"); kiln score ideas of 24 October 2026 (Every forge, CI, host and machine, Speed), made a
   ticket on 25 October 2026 at antoine's request; the million files split off the same day (ion-score#T-134)
 

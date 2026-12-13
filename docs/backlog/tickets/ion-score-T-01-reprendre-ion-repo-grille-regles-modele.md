@@ -4,6 +4,7 @@
 - **Status**: in progress — branch feat/grid-from-ion-repo, since 2026-11-02
 - **Opened**: 2026-10-30
 - **Effort**: L · **Owner**: — · **Due**: —
+- **Touches**: backend ion_score (all modules), packaging; migration no; API contract no; front —
 - **Origin**: décision d'antoine du 2026-10-30, répartir ce que ion-repo porte hors de son métier ;
   la carte de la famille dit déjà « ion-score : règles sourcées et note, aujourd'hui la grille de ion-repo »
 

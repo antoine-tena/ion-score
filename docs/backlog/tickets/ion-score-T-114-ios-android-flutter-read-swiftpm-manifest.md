@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-314 (ion-repo v0.7.18, "iOS, Android and Flutter repos, read"); kiln score ideas of 24 October 2026 (Every ecosystem, Application security), made a
   ticket on 25 October 2026 at antoine's request; one stack per ticket from the same day (Elixir in
   ion-score#T-126, C and C++ in ion-score#T-127, the long tail in ion-score#T-129)

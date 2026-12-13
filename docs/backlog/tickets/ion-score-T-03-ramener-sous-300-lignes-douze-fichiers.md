@@ -4,6 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-11-02
 - **Effort**: M · **Owner**: — · **Due**: —
+- **Touches**: backend ion_score (detectors, score, fix, compressor, fixers, ui, tests); migration no; API contract no; front —
 - **Origin**: arrivée de la grille ; budget [FILE-SIZE] de `charter.toml` monté de 0 à 12
 
 `detectors.py`, `score.py`, `fix.py`, `compressor/candidates.py`, `fixers/containers.py`,

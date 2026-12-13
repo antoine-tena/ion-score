@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-331 (ion-repo v0.8.2, "Every other CI"); split from ion-score#T-116 on 25 October 2026 (kiln score ideas of 24 October 2026: Every forge,
   CI, host and machine)
 

@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-25
 - **Effort**: M · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-290 (ion-repo v0.6.56, "JavaScript beyond Nuxt: the fronts"); kiln score ideas of 24 October 2026 (Every ecosystem, Application security), made a
   ticket on 25 October 2026 at antoine's request
 

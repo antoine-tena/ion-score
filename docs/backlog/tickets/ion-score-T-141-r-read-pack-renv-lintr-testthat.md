@@ -4,7 +4,7 @@
 - **Status**: todo
 - **Opened**: 2026-10-26
 - **Effort**: L · **Owner**: — · **Due**: —
-- **Touches**: backend ion_score (rules, detectors); migration no; API contract no; front —
+- **Touches**: backend ion_score (rules, facts, detectors); migration no; API contract no; front —
 - **Origin**: formerly ion-repo#T-341 (ion-repo v0.7.21, "R repos, read and packed"); stack coverage review of 26 October 2026, at antoine's request ("sois sûr que kiln
   couvre bien tout"): R, at 5 % of the 2025 Stack Overflow survey and common in coursework and
   research, was only a data pack of B14
