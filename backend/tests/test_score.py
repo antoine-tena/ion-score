@@ -244,6 +244,10 @@ BACKLOG = """# Backlog
 
 ## ✅ Done
 """
+INDEX = """# Backlog
+
+**Next free: acme#T-07.**
+"""
 
 
 def test_the_roadmap_leaves_scripts_out_and_puts_sure_gaps_first(tmp_path: Path) -> None:
@@ -296,11 +300,63 @@ def test_write_turns_items_into_tickets_once(tmp_path: Path) -> None:
     written = roadmap.write_tickets(root, report, today)
     again = roadmap.write_tickets(root, report, today)
 
-    text = (root / roadmap.BACKLOG).read_text()
+    text = (root / roadmap.LEGACY).read_text()
     assert written[0] == "acme#T-07" and again == []
     assert f"Next free: acme#T-{7 + len(written):02d}" in text
     assert "grid rule `BARE-EXCEPT`" in text and "- [ ] `app.py:3`" in text
     assert text.index("### acme#T-07") > text.index("## 🟡 Normal") > 0
+
+
+def test_write_adds_a_file_per_ticket_in_a_backlog_folder(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = make(tmp_path, {**LEGACY, "docs/backlog/README.md": INDEX})
+    (root / ".copier-answers.yml").write_text("name: acme\n")
+    report = score.score_repo(root)
+
+    written = roadmap.write_tickets(root, report, datetime.date(2026, 10, 21))
+
+    index = (root / "docs/backlog/README.md").read_text()
+    assert f"**Next free: acme#T-{7 + len(written):02d}.**" in index
+    files = sorted((root / "docs/backlog/tickets").glob("*.md"))
+    assert len(files) == len(written) == len(report.roadmap())
+    first = files[0]
+    assert first.name.startswith("acme-T-07-")
+    text = first.read_text()
+    assert text.startswith("# acme#T-07 · ")
+    assert "- **Priority**: 🟡 normal\n- **Status**: todo\n- **Opened**: 2026-10-21\n" in text
+    everything = "".join(path.read_text() for path in files)
+    assert "grid rule `BARE-EXCEPT`" in everything and "- [ ] `app.py:3`" in everything
+    assert not (root / "docs/backlog/backlog.md").exists()
+
+    assert roadmap.write_tickets(root, report) == []
+    assert (root / "docs/backlog/README.md").read_text() == index
+
+
+def test_write_says_where_the_folder_tickets_went(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = make(tmp_path, {**LEGACY, "docs/backlog/README.md": INDEX})
+
+    assert cli.main(["grade", str(root), "--roadmap", "--write"]) == 0
+
+    assert "written in docs/backlog/tickets" in capsys.readouterr().out
+
+
+def test_a_folder_ticket_is_named_after_its_title() -> None:
+    title = "Les requêtes SQL de l'API v0.4.1 passent leurs valeurs en paramètres"
+
+    assert roadmap.slug(title) == "requetes-sql-api-v0-4-1-passent-leurs"
+    assert roadmap.slug("The") == ""
+
+
+def test_an_index_without_next_free_writes_nothing(tmp_path: Path) -> None:
+    root = make(tmp_path, {**LEGACY, "docs/backlog/README.md": "# Backlog\n"})
+
+    with pytest.raises(IonError, match="Next free"):
+        roadmap.write_tickets(root, score.score_repo(root))
+
+    assert not (root / "docs/backlog/tickets").exists()
 
 
 def test_without_a_backlog_write_says_how_to_get_one(tmp_path: Path) -> None:

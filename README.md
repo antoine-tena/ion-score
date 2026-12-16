@@ -52,7 +52,9 @@ uv tool install --editable backend   # depuis la racine : la commande sur tout l
 - `ion-score grid [ID]` : les règles tenues pour les meilleures, avec leurs sources (`--theme`,
   `--scope`, `--level`).
 - `ion-score grade [chemin]` : la note d'un dépôt face à la grille (`--json`, `--badge`, `--all`,
-  `--roadmap [--write]`, `--rule ID`, `--against REF`, `--online`).
+  `--roadmap [--write]`, `--rule ID`, `--against REF`, `--online`). `--write` crée un fichier
+  par écart dans `docs/backlog/tickets/` (ou écrit dans `docs/backlog/backlog.md` tant qu'il
+  existe).
 - `ion-score fix [chemin]` : ferme par script les écarts qu'un script sait fermer (`--dry-run`,
   `--rule ID`).
 

@@ -118,9 +118,8 @@ def _run_roadmap(
         return
     if arguments.write:
         written = roadmap.write_tickets(root, report)
-        _write(
-            out, [f"{len(written)} ticket(s) written in {roadmap.BACKLOG}: {', '.join(written)}"]
-        )
+        where = roadmap.destination(root)
+        _write(out, [f"{len(written)} ticket(s) written in {where}: {', '.join(written)}"])
     _write(out, roadmap.screen(report))
 
 
