@@ -117,9 +117,11 @@ def test_a_public_repo_never_publishes_its_flaws(tmp_path: Path, forge: Path) ->
 def test_a_private_repo_gets_every_gap(tmp_path: Path, forge: Path) -> None:
     github_answers(forge, "PRIVATE")
 
-    run(make(tmp_path, {**SHOP, "db.py": QUERY}, GITHUB_ORIGIN), "--yes")
+    text, _ = run(make(tmp_path, {**NOTED, "db.py": QUERY}, GITHUB_ORIGIN), "--yes")
 
     assert len(calls(forge, "issue create")) == 2
+    # Outside contributors cannot reach a private repo.
+    assert "good first issue" not in text
 
 
 def test_a_rule_with_an_issue_is_not_opened_twice(tmp_path: Path, forge: Path) -> None:
@@ -145,7 +147,7 @@ def test_gitlab_takes_the_issues_through_glab(tmp_path: Path, forge: Path) -> No
     answers = {
         "api projects/:fullpath/issues": "[]",
         "api --method POST": '{"web_url": "https://gitlab.example.com/acme/shop/-/issues/1"}',
-        "api projects/:fullpath": '{"visibility": "private"}',
+        "api projects/:fullpath": '{"visibility": "public"}',
     }
     (forge / "answers.json").write_text(json.dumps(answers))
 

@@ -86,9 +86,10 @@ def create_labels(forge: str, root: Path, labels: Sequence[str]) -> None:
     if forge != GITHUB:
         return
     listed = json.loads(_call(["gh", "label", "list", "--json", "name", "--limit", "1000"], root))
-    known = {label["name"] for label in listed}
+    # GitHub compares label names without their case.
+    known = {label["name"].lower() for label in listed}
     for label in labels:
-        if label not in known:
+        if label.lower() not in known:
             _call(["gh", "label", "create", label, "--color", LABEL_COLOR], root)
 
 

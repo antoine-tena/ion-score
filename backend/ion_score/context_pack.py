@@ -24,10 +24,17 @@ SECRET_FILE_PATTERNS = (
     ".env", ".env.*", "*.env", "*.pem", "*.key", "*.p12", "*.pfx", "id_rsa*", "id_ed25519*",
     "credentials*.json", "secrets.*",
 )  # fmt: skip
-SECRET_VALUE_PATTERN = re.compile(
-    r"(?i)((?:secret|token|passw(?:or)?d|api_?key|private_?key|credential|dsn)[\w\"']*"
-    r"\s*[:=]\s*)([\"'])[^\"']+\2"
+# A name that says its value is secret, up to the sign that gives it.
+SECRET_NAME_PATTERN = re.compile(
+    r"(?i)(?:secret|token|passw(?:or)?d|api_?key|private_?key|credential|dsn)[\w\"'\]]*\s*[:=]"
 )
+LITERAL_PATTERN = re.compile(r"([\"'])((?:(?!\1).)*)\1")
+# A literal that only names an environment variable (`"SECRET_KEY"`): no value in it.
+VARIABLE_NAME_PATTERN = re.compile(r"[A-Z][A-Z0-9_]*")
+# An unquoted value (YAML, env files, Containerfiles), a variable reference apart.
+BARE_VALUE_PATTERN = re.compile(r"^(\s*)(?![\s\"'$\[{<|>])[^\s#]+")
+# Where an unquoted word after the sign is code, not the value itself.
+CODE_SUFFIXES = frozenset({".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue"})
 KNOWN_TOKEN_PATTERN = re.compile(
     r"\b(?:gh[pousr]_|github_pat_|sk_live_|sk_test_|rk_live_|xox[abp]-|AKIA|AIza)[\w-]{8,}"
 )
@@ -87,10 +94,22 @@ def is_secret_file(path: str) -> bool:
     return any(fnmatchcase(name, pattern) for pattern in SECRET_FILE_PATTERNS)
 
 
-def redact(line: str) -> str:
-    line = SECRET_VALUE_PATTERN.sub(rf"\1\2{MASK}\2", line)
+def redact(line: str, path: str = "") -> str:
+    """The line with what looks like a secret masked: a last guard, not a secret scanner."""
+    if named := SECRET_NAME_PATTERN.search(line):
+        value = LITERAL_PATTERN.sub(_masked, line[named.end() :])
+        if PurePosixPath(path).suffix not in CODE_SUFFIXES:
+            value = BARE_VALUE_PATTERN.sub(rf"\1{MASK}", value)
+        line = line[: named.end()] + value
     line = URL_PASSWORD_PATTERN.sub(rf"\1{MASK}@", line)
     return KNOWN_TOKEN_PATTERN.sub(MASK, line)
+
+
+def _masked(literal: re.Match[str]) -> str:
+    quote, content = literal[1], literal[2]
+    if not content or VARIABLE_NAME_PATTERN.fullmatch(content):
+        return literal[0]
+    return f"{quote}{MASK}{quote}"
 
 
 def excerpts(repo: Repo, locations: Iterable[str]) -> tuple[Excerpt, ...]:
@@ -123,7 +142,7 @@ def _merged(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
 
 def _excerpt(path: str, text_lines: list[str], span: tuple[int, int]) -> Excerpt:
     start, end = span
-    shown = [redact(line)[:EXCERPT_LINE_MAX_LENGTH] for line in text_lines[start - 1 : end]]
+    shown = [redact(line, path)[:EXCERPT_LINE_MAX_LENGTH] for line in text_lines[start - 1 : end]]
     return Excerpt(path, start, tuple(shown))
 
 

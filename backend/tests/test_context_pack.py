@@ -41,6 +41,11 @@ def test_values_of_secret_names_are_masked() -> None:
     assert redact("{'password': 'not-real'}") == "{'password': '…'}"
     assert redact("url = 'postgres://app:not-real@db/shop'") == "url = 'postgres://app:…@db/shop'"
     assert redact("total = 'ten'") == "total = 'ten'"
+    fallback = 'SECRET_KEY = os.environ.get("SECRET_KEY", "not-a-real-key")'
+    assert redact(fallback, "a.py") == 'SECRET_KEY = os.environ.get("SECRET_KEY", "…")'
+    assert redact("  POSTGRES_PASSWORD: not-real", "compose.yaml") == "  POSTGRES_PASSWORD: …"
+    assert redact("  DB_PASSWORD: ${DB_PASSWORD}", "compose.yaml").endswith("${DB_PASSWORD}")
+    assert redact("token = read_token()", "a.py") == "token = read_token()"
 
 
 def test_a_pack_holds_the_rule_the_places_and_the_proof(tmp_path: Path) -> None:

@@ -1,5 +1,5 @@
 """The roadmap where the team works (ion-repo#T-206): one issue per gap, labelled by rule, the
-small well-placed ones of an open-source repo tagged `good first issue`.
+small well-placed ones of an open-source repo (public, with a license) tagged `good first issue`.
 
 Everything is shown before anything is written, and writing takes a yes. A flaw is never
 published: on a public repo the security gaps stay out. An issue names places, it never quotes
@@ -52,7 +52,7 @@ def drafts(plan: Plan, existing: list[ForgeIssue], public: bool) -> Drafts:
     for item in plan.items:
         if item in already or item in held:
             continue
-        good_first = item.good_first_issue and slots > 0
+        good_first = public and item.good_first_issue and slots > 0
         slots -= good_first
         to_create.append(_draft(item, good_first))
     return Drafts(
