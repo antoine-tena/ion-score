@@ -118,6 +118,8 @@ def run(
 ) -> FixReport:
     """`fix`, and the whole of what it did. `verify`: a dry run judged by the repo's checks."""
     root = Path(git(root, "rev-parse", "--show-toplevel").strip())
+    # Refused here: an unknown ID must not leave the run's branch behind.
+    _rule_ids(only or ())
     skipped = _rule_ids(skip)
     widen = not only
     if git(root, "status", "--porcelain"):
