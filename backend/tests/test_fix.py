@@ -733,7 +733,7 @@ def test_a_rule_an_earlier_converter_closed_is_left_alone(
     """The minimal CI runs the linters: LINT-IN-CI, next in the plan, adds no second workflow."""
     root = make(tmp_path, {"pyproject.toml": "[tool.ruff]\n", "uv.lock": "", "a.py": "x = 1\n"})
     monkeypatch.setattr(
-        fix, "plan", lambda root, only=None: [RULES["CI-PRESENT"], RULES["LINT-IN-CI"]]
+        fix, "plan", lambda root, *named: [RULES["CI-PRESENT"], RULES["LINT-IN-CI"]]
     )
     outcomes = {found.rule: found for found in fix.fix(root)}
     assert outcomes["CI-PRESENT"].status == "fixed"
