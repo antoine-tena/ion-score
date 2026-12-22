@@ -1,4 +1,4 @@
-"""`ion repo grid`: the rules ion-repo holds as the best, listed or shown one by one."""
+"""`ion repo standard`: the rules of the Ion standard, listed or shown one by one."""
 
 import difflib
 
@@ -34,7 +34,7 @@ def rule_list(*, theme: str | None, scope: str | None, level: str | None) -> lis
         lines.append(ui.paint("  no rule matches", ui.STONE))
         if hidden:
             lines.append(
-                ui.paint(f"  {hidden} assessed or held: ion repo grid --level assess", ui.STONE)
+                ui.paint(f"  {hidden} assessed or held: ion repo standard --level assess", ui.STONE)
             )
         return lines
     width = max(len(rule.id) for rule in rules)
@@ -47,11 +47,15 @@ def rule_list(*, theme: str | None, scope: str | None, level: str | None) -> lis
         lines.append(f"    {rule.id:<{width}}  {level}  {rule.title}")
     scored = sum(rule.is_scored for rule in rules)
     lines.append(
-        ui.paint(f"\n  {len(rules)} rules, {scored} scored (adopt). ion repo grid <ID>", ui.STONE)
+        ui.paint(
+            f"\n  {len(rules)} rules, {scored} scored (adopt). ion repo standard <ID>", ui.STONE
+        )
     )
     if hidden:
         lines.append(
-            ui.paint(f"  {hidden} more, assessed or held: ion repo grid --level assess", ui.STONE)
+            ui.paint(
+                f"  {hidden} more, assessed or held: ion repo standard --level assess", ui.STONE
+            )
         )
     return lines
 
@@ -76,7 +80,7 @@ def find_rule(rule_id: str) -> Rule:
     words = set(wanted.split("-"))
     close = [rule.id for rule in rules if words & set(rule.id.split("-"))]
     close = close or difflib.get_close_matches(wanted, [rule.id for rule in rules], n=3)
-    hint = f" (did you mean {', '.join(close)}?)" if close else ": ion repo grid lists them"
+    hint = f" (did you mean {', '.join(close)}?)" if close else ": ion repo standard lists them"
     raise IonError(f"no rule {rule_id}{hint}")
 
 

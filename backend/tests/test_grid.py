@@ -49,6 +49,15 @@ SHA = "b4ffde65f46336ab88eb53be808477a3936bae11"
 # For each rule, a repo that passes and one that fails (doctrine 7: a rule that flags wrongly
 # is worse than none). Files as {path: content}.
 CASES: dict[str, dict[str, dict[str, str]]] = {
+    "CONTEXT-BUDGET": {
+        "pass": {
+            "CLAUDE.md": "# a\n@docs/map.md\n",
+            "docs/map.md": "map\n",
+            ".claude/rules/api.md": f"---\npaths:\n  - 'api/**'\n---\n{'x' * 50_000}\n",
+            ".claude/skills/ship/SKILL.md": "---\ndescription: Ship it.\n---\n",
+        },
+        "fail": {"CLAUDE.md": "- a rule\n" * 200},
+    },
     "PROTECTED-BRANCH": {
         "pass": github(
             merge_commits=False, branch_rules=[*GITHUB["branch_rules"], "required_linear_history"]
@@ -512,7 +521,7 @@ def test_drafts_wait_behind_their_level(capsys: pytest.CaptureFixture[str]) -> N
     assert cli.main(["grid"]) == cli.EXIT_OK
     default = capsys.readouterr().out
     assert "PINNED-ACTIONS" in default and "SEALED-DOMAIN" not in default
-    assert "ion repo grid --level assess" in default
+    assert "ion repo standard --level assess" in default
 
     assert cli.main(["grid", "--level", "assess"]) == cli.EXIT_OK
     assert "SEALED-DOMAIN" in capsys.readouterr().out

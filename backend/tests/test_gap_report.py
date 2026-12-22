@@ -48,7 +48,7 @@ def test_a_known_package_the_grid_does_not_cover_is_named_and_a_private_one_neve
 ) -> None:
     report = score.score_repo(repo)
 
-    assert "celery (task queue): not covered by the grid yet" in report.uncovered
+    assert "celery (task queue): not covered by the Ion standard yet" in report.uncovered
     assert not any("acme" in line for line in report.uncovered)
 
 
@@ -73,13 +73,13 @@ def test_a_yes_opens_one_issue_with_the_line_only_and_never_offers_it_again(
     created = [call for call in gh.calls if call[:2] == ("issue", "create")]
     assert len(created) == 1
     title, body = created[0][created[0].index("--title") + 1], created[0][-1]
-    assert title == "Grid gap: celery (task queue)"
-    assert body.startswith("celery (task queue): not covered by the grid yet\n")
+    assert title == "Standard gap: celery (task queue)"
+    assert body.startswith("celery (task queue): not covered by the Ion standard yet\n")
     assert str(repo) not in body
 
 
 def test_an_open_issue_for_the_same_gap_gets_a_thumbs_up_instead(repo: Path, gh: FakeGh) -> None:
-    gh.issues = [{"number": 77, "title": "Grid gap: celery (task queue)"}]
+    gh.issues = [{"number": 77, "title": "Standard gap: celery (task queue)"}]
 
     gap_report.offer(repo, score.score_repo(repo), lambda prompt: "y")
 
@@ -92,6 +92,15 @@ def test_an_open_issue_for_the_same_gap_gets_a_thumbs_up_instead(repo: Path, gh:
         "-f",
         "content=+1",
     ) in gh.calls
+
+
+def test_the_wording_before_the_ion_standard_still_counts(repo: Path, gh: FakeGh) -> None:
+    gh.issues = [{"number": 77, "title": "Grid gap: celery (task queue)"}]
+    assert gap_report.tell("celery (task queue): x").endswith("on #77, already reported")
+
+    former = "celery (task queue): not covered by the grid yet"
+    subprocess.run(["git", "config", "--add", gap_report.TOLD_KEY, former], cwd=repo, check=True)
+    gap_report.offer(repo, score.score_repo(repo), lambda prompt: pytest.fail("asked again"))
 
 
 def test_the_kiln_never_of_before_still_holds(repo: Path, gh: FakeGh) -> None:
@@ -127,6 +136,6 @@ def test_never_holds_for_the_repo_and_no_terminal_asks_nothing(repo: Path, gh: F
 def test_without_gh_a_prefilled_link_is_given(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("ion_score.gap_report.shutil.which", lambda name: None)
 
-    said = gap_report.tell("PHP: not covered by the grid yet")
+    said = gap_report.tell("PHP: not covered by the Ion standard yet")
 
-    assert "https://github.com/antoine-tena/ion-repo/issues/new?title=Grid+gap%3A+PHP" in said
+    assert "https://github.com/antoine-tena/ion-repo/issues/new?title=Standard+gap%3A+PHP" in said

@@ -1,13 +1,14 @@
-"""What the grid does not know, told to ion-repo with the user's yes (ion-repo#T-38).
+"""What the Ion standard does not know, told to ion-repo with the user's yes (ion-repo#T-38).
 
-`ion repo score` ends with what it met that the grid does not cover (a stack, a known package) and
-the rules that misfire (a waiver renewed again and again). In a terminal, it then offers to tell
-ion-repo, showing exactly the lines that would leave: nothing else, never code, paths or a private
-name (a package is only named when it is one of `NOTABLE_PACKAGES`). One issue per gap, not per
-user: an open issue with the same title gets a 👍 instead. A "no" holds for the repo; a line told
-once is not offered again (both in the repo's local git config, never committed). Without `gh`,
-a prefilled issue link. A count is a signal, never a decision: a practice enters the grid by the
-doctrine (maturity, sources), so a flood of reports cannot poison it.
+`ion repo score` ends with what it met that the standard does not cover (a stack, a known
+package) and the rules that misfire (a waiver renewed again and again). In a terminal, it then
+offers to tell ion-repo, showing exactly the lines that would leave: nothing else, never code,
+paths or a private name (a package is only named when it is one of `NOTABLE_PACKAGES`). One issue
+per gap, not per user: an open issue with the same title gets a 👍 instead. A "no" holds for the
+repo; a line told once is not offered again (both in the repo's local git config, never
+committed). Without `gh`, a prefilled issue link. A count is a signal, never a decision: a
+practice enters the standard by the doctrine (maturity, sources), so a flood of reports cannot
+poison it.
 """
 
 import json
@@ -40,7 +41,11 @@ def offer(root: Path, report: Report, ask: Ask | None) -> None:
     ):
         return
     told = {*_git_config_all(root, TOLD_KEY), *_git_config_all(root, LEGACY_TOLD_KEY)}
-    lines = [line for line in (*report.uncovered, *report.misfired) if line not in told]
+    # By title: a line told under a former wording stays told.
+    told_titles = {title_of(line) for line in told}
+    lines = [
+        line for line in (*report.uncovered, *report.misfired) if title_of(line) not in told_titles
+    ]
     if not lines:
         return
     ui.write_line(
@@ -61,7 +66,13 @@ def offer(root: Path, report: Report, ask: Ask | None) -> None:
 
 def title_of(line: str) -> str:
     subject = line.split(":", 1)[0]
-    return f"Grid misfire: {subject}" if "waived again" in line else f"Grid gap: {subject}"
+    kind = "misfire" if "waived again" in line else "gap"
+    return f"Standard {kind}: {subject}"
+
+
+def _former_title(title: str) -> str:
+    """The title an issue opened before "the Ion standard" carries."""
+    return title.replace("Standard ", "Grid ", 1)
 
 
 def tell(line: str) -> str:
@@ -73,23 +84,11 @@ def tell(line: str) -> str:
     )
     if shutil.which("gh") is None:
         return f"{title}: open {issue_link(title, body)}"
-    found = _gh(
-        "issue",
-        "list",
-        "-R",
-        ION_REPO_REPO,
-        "--state",
-        "open",
-        "--search",
-        f'in:title "{title}"',
-        "--json",
-        "number,title",
-    )
-    if found.returncode != 0:
+    same = _open_issues(title, _former_title(title))
+    if same is None:
         return f"{title}: open {issue_link(title, body)}"
-    same = [issue for issue in json.loads(found.stdout or "[]") if issue["title"] == title]
     if same:
-        number = same[0]["number"]
+        number = same[0]
         _gh(
             "api",
             "-X",
@@ -103,6 +102,31 @@ def tell(line: str) -> str:
     if created.returncode != 0:
         return f"{title}: open {issue_link(title, body)}"
     return f"{title}: {created.stdout.strip()}"
+
+
+def _open_issues(*titles: str) -> list[int] | None:
+    """The numbers of the open issues under one of `titles`; None when `gh` cannot say."""
+    numbers: list[int] = []
+    for title in titles:
+        found = _gh(
+            "issue",
+            "list",
+            "-R",
+            ION_REPO_REPO,
+            "--state",
+            "open",
+            "--search",
+            f'in:title "{title}"',
+            "--json",
+            "number,title",
+        )
+        if found.returncode != 0:
+            return None
+        listed = json.loads(found.stdout or "[]")
+        numbers += [issue["number"] for issue in listed if issue["title"] == title]
+        if numbers:
+            break
+    return numbers
 
 
 def issue_link(title: str, body: str) -> str:

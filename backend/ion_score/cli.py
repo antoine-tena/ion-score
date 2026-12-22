@@ -1,7 +1,8 @@
-"""Command-line interface: reads the arguments, calls the grid, writes the result.
+"""Command-line interface: reads the arguments, calls the Ion standard, writes the result.
 
-No computation here ([THIN-CLI]): the work lives in the grid's modules. ion-repo builds its
-`ion repo grid`, `ion repo score` and `ion repo fix` from the same `add_*_arguments` and `run_*`.
+No computation here ([THIN-CLI]): the work lives in the other modules. ion-repo builds its
+`ion repo standard`, `ion repo score` and `ion repo fix` from the same `add_*_arguments` and
+`run_*`.
 """
 
 import argparse
@@ -11,7 +12,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import TextIO
 
-from ion_score import score
+from ion_score import badge, score
 from ion_score.model import LEVELS, THEMES
 from ion_score.shell import IonError
 
@@ -41,7 +42,16 @@ def add_score_arguments(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="score, close by script what can be (ion repo fix), score again",
     )
-    parser.add_argument("--badge", action="store_true", help="a README badge (Markdown)")
+    parser.add_argument(
+        "--badge",
+        action="store_true",
+        help="a README badge (Markdown); with --json, the JSON a shields.io endpoint badge reads",
+    )
+    parser.add_argument(
+        "--endpoint",
+        metavar="URL",
+        help="with --badge: the badge that stays current, reading its JSON at this address",
+    )
     parser.add_argument(
         "--online",
         action="store_true",
@@ -114,6 +124,8 @@ def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
     root = arguments.path.resolve()
     if not root.is_dir():
         raise IonError(f"no folder {arguments.path}")
+    if arguments.endpoint and not arguments.badge:
+        raise IonError("--endpoint goes with --badge")
     if arguments.fix:
         _refuse_with_fix(arguments)
     if arguments.online:
@@ -133,15 +145,23 @@ def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
             _write(out, score.compared(score.score_repo(copy), report))
     elif arguments.rule or arguments.roadmap:
         _run_roadmap(arguments, root, report, out)
+    elif arguments.badge:
+        _write(out, [_badge(arguments, report.score)])
     elif arguments.json:
         _write(out, [score.as_json(report)])
-    elif arguments.badge:
-        _write(out, [score.badge(report)])
     else:
         from ion_score import gap_report
 
         _write(out, score.screen(report, every=arguments.all))
         gap_report.offer(root, report, ask)
+
+
+def _badge(arguments: argparse.Namespace, value: int | None) -> str:
+    if arguments.json:
+        return badge.endpoint_json(value)
+    if arguments.endpoint:
+        return badge.endpoint_markdown(arguments.endpoint)
+    return badge.static_markdown(value)
 
 
 def _refuse_with_fix(arguments: argparse.Namespace) -> None:
@@ -197,9 +217,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=PROGRAM, description=__doc__)
     parser.add_argument("--version", action="version", version=f"%(prog)s {version(DISTRIBUTION)}")
     commands = parser.add_subparsers(dest="command", required=True)
-    add_grid_arguments(commands.add_parser("grid", help="the rules held as the best, with sources"))
+    add_grid_arguments(
+        commands.add_parser(
+            "standard", aliases=["grid"], help="the Ion standard: its rules, with sources"
+        )
+    )
     add_score_arguments(
-        commands.add_parser("grade", help="any repo measured against the grid, in seconds")
+        commands.add_parser("grade", help="any repo measured against the Ion standard, in seconds")
     )
     add_fix_arguments(
         commands.add_parser("fix", help="close by script every gap a script can close")
@@ -214,7 +238,7 @@ def main(
     out, err = out or sys.stdout, err or sys.stderr
     arguments = build_parser().parse_args(argv)
     try:
-        if arguments.command == "grid":
+        if arguments.command in ("standard", "grid"):
             run_grid(arguments, out)
         elif arguments.command == "grade":
             # Only a person at a terminal says yes: a script or a Claude session is never asked.

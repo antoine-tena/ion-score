@@ -1,0 +1,36 @@
+id = "CONTEXT-BUDGET"
+title = "What every agent session loads stays under its budget"
+pillar = "slimming"
+theme = "ai-assisted"
+scope = { kind = "universal" }
+level = "trial"
+regime = "ratchet"
+profiles = ["solo", "association", "company", "university", "enterprise"]
+why = "Instructions and skill descriptions are read again at every turn; past these sizes they cost more, are followed less, and some are dropped."
+applies = ["agent"]
+advice = true
+detectable = "script"
+fixable = "judgment"
+since = "0.1.3"
+
+[detector]
+kind = "python"
+check = "context_budget"
+
+[fix]
+recipe = "Move what only some files need into `.claude/rules/` with `paths`, and long procedures into skills; drop what the code or a linter already says; shorten the skill descriptions named."
+
+[settings]
+claude-md = "under 200 lines, imports included"
+loaded-at-launch = "40,000 characters at most: CLAUDE.md, imports, rules without paths"
+skill-descriptions = "2,000 tokens at most (1% of a 200K window)"
+
+[[sources]]
+url = "https://code.claude.com/docs/en/memory"
+kind = "docs"
+checked = 2026-12-22
+
+[[sources]]
+url = "https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short"
+kind = "docs"
+checked = 2026-12-22

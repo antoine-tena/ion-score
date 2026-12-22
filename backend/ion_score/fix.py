@@ -98,7 +98,7 @@ def plan(
 
 
 def _rule_ids(names: str | Sequence[str]) -> frozenset[str]:
-    """The IDs named on the command line, refused when the grid does not know one."""
+    """The IDs named on the command line, refused when the standard does not know one."""
     names = [names] if isinstance(names, str) else names
     return frozenset(show.find_rule(name).id for name in names)
 
@@ -340,7 +340,7 @@ def _apply(
     *,
     tool: str = "",
 ) -> tuple[Outcome, score.Report]:
-    """One converter, proven, and the grid after it. `unverified` says why the checks cannot
+    """One converter, proven, and the score after it. `unverified` says why the checks cannot
     judge it; empty when they can. `tool`: the converter keeps the rule closed, after it."""
     done = partial(Outcome, rule.id, safety="safe" if tool else rule.fix.safety, tool=tool)
     ui.step(f"{rule.id}: {fixer.summary}")
@@ -400,7 +400,7 @@ def _apply(
 def _message(rule: Rule, summary: str, before: int | None, after: int | None) -> tuple[str, str]:
     """The subject and body of a converter's commit: why, the source, the points won."""
     source = rule.sources[0].url if rule.sources else ""
-    body = f"{rule.why}\n\nSource: {source}\nRule: ion repo grid {rule.id}"
+    body = f"{rule.why}\n\nSource: {source}\nRule: ion repo standard {rule.id}"
     if before is not None and after is not None:
         body += f"\nScore: {before} → {after} ({after - before:+d})"
     return f"fix({rule.id}): {summary}", body
