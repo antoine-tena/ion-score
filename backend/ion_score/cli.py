@@ -57,7 +57,29 @@ def add_score_arguments(parser: argparse.ArgumentParser) -> None:
 def add_fix_arguments(parser: argparse.ArgumentParser) -> None:
     _add_path_argument(parser)
     parser.add_argument("--dry-run", action="store_true", help="the plan and the diff only")
-    parser.add_argument("--rule", help="only this rule (its ID)")
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="with --dry-run: the repo's checks judge each converter on the throwaway copy",
+    )
+    parser.add_argument(
+        "--rule",
+        type=_rule_list,
+        action="extend",
+        metavar="ID",
+        help="only these rules (repeat it, or ID,ID)",
+    )
+    parser.add_argument(
+        "--skip",
+        type=_rule_list,
+        action="extend",
+        metavar="ID",
+        help="leave these rules out (repeat it, or ID,ID)",
+    )
+
+
+def _rule_list(value: str) -> list[str]:
+    return [name for name in value.split(",") if name]
 
 
 def _add_path_argument(parser: argparse.ArgumentParser) -> None:
@@ -127,7 +149,15 @@ def _run_roadmap(
 def run_fix(arguments: argparse.Namespace) -> None:
     from ion_score import fix
 
-    fix.fix(arguments.path.resolve(), dry_run=arguments.dry_run, only=arguments.rule)
+    if arguments.verify and not arguments.dry_run:
+        raise IonError("--verify goes with --dry-run: a real run always verifies")
+    fix.run(
+        arguments.path.resolve(),
+        dry_run=arguments.dry_run,
+        verify=arguments.verify,
+        only=arguments.rule or (),
+        skip=arguments.skip or (),
+    )
 
 
 def _write(out: TextIO, lines: list[str]) -> None:
