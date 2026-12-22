@@ -53,8 +53,14 @@ uv tool install --editable backend   # depuis la racine : la commande sur tout l
   `--scope`, `--level`).
 - `ion-score grade [chemin]` : la note d'un dépôt face à la grille (`--json`, `--badge`, `--all`,
   `--roadmap [--write]`, `--rule ID`, `--against REF`, `--online`).
-- `ion-score fix [chemin]` : ferme par script les écarts qu'un script sait fermer (`--dry-run`,
-  `--rule ID`).
+- `ion-score fix [chemin]` : ferme par script les écarts qu'un script sait fermer, un commit par
+  règle sur une branche `ion-repo/fix-<date>`, ton arbre intact. `--rule ID` (répétable, ou
+  `ID,ID`) les seules règles à fermer, `--skip ID` celles à laisser ; `--dry-run` le plan et le
+  diff, avec `--verify` les checks du dépôt jugent aussi chaque convertisseur sur la copie jetable ;
+  `--json` le compte rendu seul sur la sortie standard (`schema`, `branch`, `before`, `after`,
+  `outcomes`, `pull_request`…), la progression sur la sortie d'erreur ; `--pr` pousse la branche
+  sur `origin` et ouvre (ou met à jour) sa pull request, avec le score avant et après et le
+  pourquoi de chaque commit (`gh` requis, rien de non poussé n'est publié).
 
 Ce que l'outil lit et écrit hors de son code (les noms d'avant, du temps de kiln, restent lus) :
 
