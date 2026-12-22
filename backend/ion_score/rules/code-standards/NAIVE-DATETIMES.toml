@@ -10,8 +10,10 @@ why = "A date without its time zone is read differently by each server; `utcnow(
 applies = ["python"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = "Use an aware time: `datetime.now(UTC)` (Django: `timezone.now()`), then check the comparisons with stored values."
 
 [detector]
 kind = "regex"

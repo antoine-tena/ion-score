@@ -8,9 +8,12 @@ regime = "strict"
 profiles = ["solo", "association", "company", "university", "enterprise"]
 why = "A process that breaks out of a root container is root on what it reaches; a service rarely needs it."
 applies = ["containers"]
-fixer = "add_user"
 since = "0.4.1"
 charter_rule = "HARDENED-CONTAINERS"
+
+[fix]
+converter = "add_user"
+safety = "unsafe"
 
 [detector]
 kind = "python"

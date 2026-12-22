@@ -10,8 +10,10 @@ why = "A blanket noqa hides every future error on its line, not only the one it 
 applies = ["python"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = "Give each `# noqa` the code it silences (`# noqa: E501`), or remove it where ruff reports it unused (RUF100)."
 
 [detector]
 kind = "regex"
