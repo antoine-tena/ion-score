@@ -10,8 +10,10 @@ why = "A model without its migration breaks the next deployment, not the current
 applies = ["django"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.1"
+
+[fix]
+recipe = "Run `python manage.py makemigrations` for the app named, read the migration, commit it with the model."
 
 [detector]
 kind = "python"

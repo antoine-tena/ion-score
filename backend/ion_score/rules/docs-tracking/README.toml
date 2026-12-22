@@ -10,8 +10,10 @@ why = "The first file anyone opens says what the project is and how to run it."
 applies = []
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = "Write a README: what the project is, how to install and run it, how to test it. Try each command on a fresh clone."
 
 [detector]
 kind = "file"

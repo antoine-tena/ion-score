@@ -10,8 +10,10 @@ why = "A map read first saves every reader, and every agent, a search through th
 applies = []
 detectable = "approximate"
 fixable = "judgment"
-fixer = ""
 since = "0.4.1"
+
+[fix]
+recipe = "Add a section `## Repo map` to README.md or CLAUDE.md: one line per folder, domain and entry point, read from the tree as it is."
 
 [detector]
 kind = "regex"
