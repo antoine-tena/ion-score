@@ -36,6 +36,11 @@ def add_score_arguments(parser: argparse.ArgumentParser) -> None:
     _add_path_argument(parser)
     parser.add_argument("--json", action="store_true", help="the report as JSON")
     parser.add_argument("--all", action="store_true", help="every rule and every location")
+    parser.add_argument(
+        "--fix",
+        action="store_true",
+        help="score, close by script what can be (ion repo fix), score again",
+    )
     parser.add_argument("--badge", action="store_true", help="a README badge (Markdown)")
     parser.add_argument(
         "--online",
@@ -109,13 +114,19 @@ def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
     root = arguments.path.resolve()
     if not root.is_dir():
         raise IonError(f"no folder {arguments.path}")
+    if arguments.fix:
+        _refuse_with_fix(arguments)
     if arguments.online:
         from ion_score import forge
 
         score.refresh_end_of_life()
         forge.REFRESH = True
     report = score.score_repo(root)
-    if arguments.against:
+    if arguments.fix:
+        from ion_score import score_fix
+
+        score_fix.run(root, report, out, every=arguments.all, machine=arguments.json)
+    elif arguments.against:
         from ion_score import fix
 
         with fix.scratch_worktree(root, "--detach", ref=arguments.against) as copy:
@@ -131,6 +142,12 @@ def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
 
         _write(out, score.screen(report, every=arguments.all))
         gap_report.offer(root, report, ask)
+
+
+def _refuse_with_fix(arguments: argparse.Namespace) -> None:
+    others = ("badge", "roadmap", "write", "rule", "against")
+    if given := [name for name in others if getattr(arguments, name)]:
+        raise IonError(f"--fix does not go with --{given[0]}")
 
 
 def _run_roadmap(
