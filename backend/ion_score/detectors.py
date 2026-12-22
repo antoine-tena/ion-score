@@ -25,7 +25,7 @@ from typing import Any
 
 import yaml
 
-from ion_score import forge
+from ion_score import context_budget, forge
 from ion_score.facts import Repo
 
 PASS, FAIL, NOT_APPLICABLE = "pass", "fail", "n/a"
@@ -673,7 +673,16 @@ def forge_code_scanning(repo: Repo) -> Outcome:
     return _forge(repo, judge, "security_analysis")
 
 
+def context_within_budget(repo: Repo) -> Outcome:
+    """What an agent loads at the start of every session, under its budget."""
+    found = context_budget.excesses(repo)
+    if found is None:
+        return Outcome(NOT_APPLICABLE)
+    return Outcome(FAIL, tuple(found)) if found else Outcome(PASS)
+
+
 PYTHON_CHECKS: dict[str, Callable[[Repo], Outcome]] = {
+    "context_budget": context_within_budget,
     "lockfiles": lockfiles,
     "non_root_containers": non_root_containers,
     "images_by_digest": images_by_digest,
