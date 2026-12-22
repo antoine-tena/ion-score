@@ -58,7 +58,7 @@ def _recipe(rule_id: str, table: dict[str, Any]) -> Recipe:
 
 
 def recipe_for(rule_id: str, title: str) -> Recipe:
-    """The rule's recipe; a rule without one (another grid) asks before anything."""
-    return load_recipes().get(rule_id) or Recipe(
-        rule_id, title, DECISION, (f"Read `ion repo standard {rule_id}`, what passes it.",)
-    )
+    """The rule's recipe; a rule without one (another grid) asks before anything, and may be a
+    flaw: never published on a doubt."""
+    steps = (f"Read `ion repo standard {rule_id}`, what passes it.",)
+    return load_recipes().get(rule_id) or Recipe(rule_id, title, DECISION, steps, sensitive=True)

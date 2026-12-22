@@ -10,9 +10,11 @@ why = "An orchestrator can only restart what it knows is unhealthy."
 applies = ["containers"]
 detectable = "approximate"
 fixable = "judgment"
-fixer = ""
 since = "0.4.1"
 charter_rule = "HEALTH-PROBES"
+
+[fix]
+recipe = "Add a `healthcheck:` to each service of the compose file (or `HEALTHCHECK` in the image) that asks the service itself: its health route, `pg_isready`, `redis-cli ping`."
 
 [detector]
 kind = "regex"

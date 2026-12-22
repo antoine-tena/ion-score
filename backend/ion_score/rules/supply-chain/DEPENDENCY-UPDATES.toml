@@ -8,8 +8,11 @@ regime = "strict"
 profiles = ["solo", "association", "company", "university", "enterprise"]
 why = "Versions are delegated: a bot proposes each update, ion-repo only checks it is in place and well set."
 applies = []
-fixer = "add_dependabot"
 since = "0.4.1"
+
+[fix]
+converter = "add_dependabot"
+safety = "safe"
 
 [detector]
 kind = "file"

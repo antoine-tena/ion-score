@@ -29,6 +29,7 @@ passing = '''
 summary = "The history of the main branch can be erased by one command."
 risk = "decision"
 minutes = 5
+sensitive = true
 steps = [
   "A setting of the repo on GitHub, the user's to turn on: give them the link to Settings, Rules.",
   "A ruleset on the default branch that blocks force pushes and deletion.",

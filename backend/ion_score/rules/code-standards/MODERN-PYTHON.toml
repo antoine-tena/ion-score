@@ -12,3 +12,7 @@ detectable = "script"
 fixable = "script"
 since = "0.4.1"
 charter_rule = "MODERN-PYTHON"
+
+[fix]
+ruff = "UP"
+safety = "safe"

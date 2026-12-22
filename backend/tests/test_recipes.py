@@ -46,6 +46,17 @@ def test_security_flaws_are_never_published_and_secrets_never_quoted() -> None:
     assert not recipes["NO-TRACKED-ENV"].quote
 
 
+def test_settings_only_an_admin_sees_are_never_published() -> None:
+    read_on_the_forge = [
+        rule.id
+        for rule in SCORED.values()
+        if str(rule.detector.get("check", "")).startswith(("forge_", "protected_branch"))
+    ]
+
+    assert {"DEPENDABOT-ALERTS", "PROTECTED-BRANCH"} <= set(read_on_the_forge)
+    assert all(load_recipes()[rule_id].sensitive for rule_id in read_on_the_forge)
+
+
 def test_no_recipe_text_would_notify_someone_on_a_forge() -> None:
     for recipe in load_recipes().values():
         for text in (recipe.summary, *recipe.steps):
@@ -56,3 +67,4 @@ def test_a_rule_without_a_recipe_asks_first() -> None:
     recipe = recipe_for("OTHER-RULE", "A rule of another grid")
 
     assert recipe.risk == DECISION and recipe.risk != CONFIG
+    assert recipe.sensitive  # may be a flaw: not published on a doubt

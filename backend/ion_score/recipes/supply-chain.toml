@@ -4,6 +4,7 @@
 summary = "Nobody is told when a dependency becomes vulnerable."
 risk = "decision"
 minutes = 5
+sensitive = true
 steps = [
   "A setting of the repo on GitHub, the user's to turn on: give them the link to Settings, Code security.",
   "Enable Dependabot alerts and security updates.",

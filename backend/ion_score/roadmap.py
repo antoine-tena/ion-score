@@ -79,6 +79,8 @@ def _screen_item(number: int, item: Item, log: Path | None) -> list[str]:
     lines = [f"\n  {number}. {ui.paint(pack.rule, ui.EMBER, bold=True)}  {pack.title}{mark}"]
     lines.append(f"     {pack.recipe.summary}")
     lines.append(ui.paint(f"     why: {pack.why}", ui.STONE_LIGHT))
+    if pack.how:
+        lines.append(ui.paint(f"     how: {pack.how}", ui.STONE_LIGHT))
     cost = f"~{item.minutes} min · ~{item.tokens} tokens · {RISK_LABELS[pack.recipe.risk]}"
     if item.after:
         cost += f" · after {', '.join(item.after)}"
@@ -108,6 +110,8 @@ def rule_screen(found: Finding | None, rule_id: str) -> list[str]:
         lines.append(ui.paint(f"    {location}", ui.STONE))
     if found.detail:
         lines.append(ui.paint(f"    {found.detail}", ui.STONE))
+    if found.recipe:
+        lines.append(ui.paint(f"    how: {found.recipe}", ui.STONE_LIGHT))
     return lines
 
 
@@ -216,6 +220,7 @@ def _fields(item: Item, day: str) -> list[str]:
         "",
         f"Risk: {RISK_LABELS[pack.recipe.risk]}.",
         *(f"Recipe: {step}" for step in pack.recipe.steps),
+        *(["", f"How: {pack.how}"] if pack.how else []),
     ]
     if item.good_first_issue:
         lines.append("Good first issue: small and well placed (`/repo:good-first-issues`).")

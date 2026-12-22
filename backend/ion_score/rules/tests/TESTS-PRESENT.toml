@@ -10,8 +10,10 @@ why = "Without tests no change, by a person or an agent, can be shown to be safe
 applies = []
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = "Write tests of the main paths first, with the stack's runner (pytest, `manage.py test`, vitest), from what the code does today, and a way to run them."
 
 [detector]
 kind = "file"

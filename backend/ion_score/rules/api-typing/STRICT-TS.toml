@@ -10,9 +10,11 @@ why = "Strict mode turns a whole class of runtime errors into compile errors."
 applies = ["typescript"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.1"
 charter_rule = "STRICT-TS"
+
+[fix]
+recipe = '''Set `"strict": true` in the tsconfig that compiles the sources, then fix the errors the type checker reports, file by file, without `any` or `@ts-ignore`.'''
 
 [detector]
 kind = "python"

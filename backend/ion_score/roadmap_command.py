@@ -56,6 +56,8 @@ def run(
     writes = arguments.write or arguments.write_issues or arguments.write_agents
     if writes and arguments.budget:
         raise IonError("--budget chooses what to read: not with --write…")
+    if arguments.dry_run and not arguments.write_issues:
+        raise IonError("--dry-run goes with --write-issues")
     if arguments.write:
         written = roadmap.write_tickets(root, report)
         where = roadmap.destination(root)

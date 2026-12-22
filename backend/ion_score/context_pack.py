@@ -62,6 +62,7 @@ class ContextPack:
     proof: str
     detail: str = ""
     confirm: bool = False
+    how: str = ""  # the rule's own `[fix] recipe`, in a sentence
 
 
 def build(repo: Repo, found: Finding, recipe: Recipe) -> ContextPack:
@@ -76,6 +77,7 @@ def build(repo: Repo, found: Finding, recipe: Recipe) -> ContextPack:
         proof=f"ion repo score --rule {found.rule}",
         detail=found.detail,
         confirm=found.confirm,
+        how=found.recipe,
     )
 
 

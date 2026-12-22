@@ -10,8 +10,11 @@ profiles = ["solo", "association", "company", "university", "enterprise"]
 why = "Dead code is read, typed, tested and migrated for nothing, and misleads whoever reads it next, Claude included."
 detectable = "approximate"
 fixable = "script"
-fixer = "remove_dead_code"
 since = "0.4.5"
+
+[fix]
+converter = "remove_dead_code"
+safety = "unsafe"
 
 [[sources]]
 url = "https://github.com/jendrikseipp/vulture"

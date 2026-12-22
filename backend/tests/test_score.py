@@ -160,7 +160,7 @@ def test_a_waived_gap_is_shown_apart_and_not_counted(tmp_path: Path) -> None:
 def test_stacks_the_grid_does_not_cover_are_listed(tmp_path: Path) -> None:
     report = score.score_repo(make(tmp_path, {**GOOD, "api/composer.json": "{}"}))
 
-    assert report.uncovered == ("PHP: not covered by the grid yet",)
+    assert report.uncovered == ("PHP: not covered by the Ion standard yet",)
 
 
 def test_a_language_not_scored_yet_is_said_beside_the_score(
@@ -188,7 +188,9 @@ def test_a_stack_known_by_its_sources_alone_is_listed(
 ) -> None:
     report = score.score_repo(make(tmp_path, {**GOOD, **files}))
 
-    assert report.uncovered == tuple(f"{stack}: not covered by the grid yet" for stack in uncovered)
+    assert report.uncovered == tuple(
+        f"{stack}: not covered by the Ion standard yet" for stack in uncovered
+    )
 
 
 def test_json_badge_and_screen(
@@ -201,7 +203,7 @@ def test_json_badge_and_screen(
     assert {"rule", "status", "why", "source", "fix", "locations"} <= set(data["findings"][0])
 
     cli.main(["grade", str(root), "--badge"])
-    assert "img.shields.io/badge/kiln_score-" in capsys.readouterr().out
+    assert "img.shields.io/badge/ion_score-" in capsys.readouterr().out
 
     cli.main(["grade", str(root)])
     screen = capsys.readouterr().out

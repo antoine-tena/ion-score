@@ -10,8 +10,10 @@ why = "`v-html` inserts raw HTML: user content there is cross-site scripting."
 applies = ["vue"]
 detectable = "approximate"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = "Render the value as text (`{{ value }}`); where HTML is wanted, sanitize it first (DOMPurify) in one component and keep `v-html` there alone."
 
 [detector]
 kind = "regex"

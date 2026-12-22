@@ -10,8 +10,11 @@ why = "Checks that only run on one laptop stop running."
 applies = []
 detectable = "script"
 fixable = "script"
-fixer = "add_ci"
 since = "0.4.2"
+
+[fix]
+converter = "add_ci"
+safety = "safe"
 
 [detector]
 kind = "file"
