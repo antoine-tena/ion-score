@@ -37,6 +37,7 @@ def offline(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(containers, "_starts", lambda root, name, text, services: set(services))
     # No image is built here: the test that needs a build gives its own.
     monkeypatch.setattr(checks, "image_builds", lambda root, changed: [])
+    monkeypatch.setattr(fix, "KEEPERS", ())  # tests/test_keepers.py
 
 
 def git(root: Path, *arguments: str) -> str:
@@ -124,6 +125,8 @@ def test_every_converter_named_by_a_rule_has_a_case() -> None:
         # The compressor finds its own gaps and runs the tests: tests/test_compressor.py.
         "DEAD-CODE",
         "UNUSED-DEPENDENCIES",
+        # ruff codes, on trial: tests/test_fix_blocks.py.
+        "MODERN-PYTHON",
     }
 
 

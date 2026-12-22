@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from ion_score import checks
+from ion_score import checks, fix
 from ion_score.fixers import containers, resolve
 
 # Three gaps a script closes: two need no network, one is a `.ts` comment.
@@ -27,6 +27,7 @@ def offline(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(containers, "_podman_ready", lambda: False)
     monkeypatch.setattr(checks, "image_builds", lambda root, changed: [])
     monkeypatch.setattr(checks, "find", lambda root: [])
+    monkeypatch.setattr(fix, "KEEPERS", ())  # tests/test_keepers.py
 
 
 def git(root: Path, *arguments: str) -> str:

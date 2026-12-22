@@ -72,6 +72,8 @@ def test_json_alone_is_on_the_output(tmp_path: Path, capsys: pytest.CaptureFixtu
             "files": ["a.ts"],
             "note": "unverified: no check found",
             "points": report["after"] - report["before"],
+            "safety": "safe",
+            "tool": "",
         }
     ]
     assert "ion repo fix on" in captured.err

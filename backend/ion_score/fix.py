@@ -22,6 +22,7 @@ import tempfile
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
 
 import yaml
@@ -31,11 +32,13 @@ from ion_score.facts import read_repo
 from ion_score.fix_report import CLOSED as CLOSED
 from ion_score.fix_report import FIXED, PARTIAL, REVERTED, UNCHANGED, FixReport, summary
 from ion_score.fix_report import Outcome as Outcome
-from ion_score.fixers import FIXERS
+from ion_score.fixers import FIXERS, Fixer
+from ion_score.fixers.keepers import KEEPERS, Keeper
 from ion_score.model import Rule, load_rules
 from ion_score.shell import IonError
 
 UNVERIFIED = "unverified: no check found"
+NOTHING = "nothing to change"
 # Throwaway worktrees go to the cache folder: /tmp may be in memory, a big repo would fill it.
 SCRATCH = Path.home() / ".cache" / "ion-score" / "worktrees"
 # Their place before the Ion family (kiln until 31 October 2026): what is left there is orphaned.
@@ -165,7 +168,7 @@ def _run(root: Path, rules: list[Rule], batch: _Batch) -> FixReport:
     pending, tried = list(rules), {rule.id for rule in rules} | batch.skipped
     while pending:
         rule = pending.pop(0)
-        outcome, report = _apply(root, rule, judges, unverified, report, batch)
+        outcome, report = _apply(root, rule, FIXERS[rule.fixer], judges, unverified, report, batch)
         outcomes.append(outcome)
         # A gap the converter brought into play (the audit a new CI needs): closed in this run.
         brought = [
@@ -173,6 +176,12 @@ def _run(root: Path, rules: list[Rule], batch: _Batch) -> FixReport:
         ]
         pending += brought
         tried |= {found.id for found in brought}
+    for keeper, rule in _keepers(outcomes):
+        outcome, report = _apply(
+            root, rule, keeper.fixer, judges, unverified, report, batch, tool=keeper.tool
+        )
+        if outcome.note != NOTHING:  # the tool was there already: nothing to say
+            outcomes.append(outcome)
     result = FixReport(
         before,
         report.score,
@@ -208,6 +217,18 @@ def _show_summary(report: FixReport, batch: _Batch) -> None:
 def _fixable_gaps(report: score.Report) -> list[Rule]:
     failing = {found.rule for found in report.findings if found.status == score.FAILED}
     return [rule for rule in load_rules() if rule.id in failing and rule.fixer in FIXERS]
+
+
+def _keepers(outcomes: list[Outcome]) -> list[tuple[Keeper, Rule]]:
+    """The tools to lay after a run, each with the rule that brings it: the first of its rules
+    the run closed."""
+    closed = {found.rule for found in outcomes if found.status in (FIXED, PARTIAL)}
+    rules = {rule.id: rule for rule in load_rules()}
+    return [
+        (keeper, rules[rule_id])
+        for keeper in KEEPERS
+        if (rule_id := next((name for name in keeper.rules if name in closed), ""))
+    ]
 
 
 def _branch(root: Path, base: str = "") -> tuple[str, bool]:
@@ -306,25 +327,28 @@ def _read_bytes(path: Path) -> bytes | None:
 def _apply(
     root: Path,
     rule: Rule,
+    fixer: Fixer,
     judges: list[checks.Check],
     unverified: str,
     report: score.Report,
     batch: _Batch,
+    *,
+    tool: str = "",
 ) -> tuple[Outcome, score.Report]:
     """One converter, proven, and the grid after it. `unverified` says why the checks cannot
-    judge it; empty when they can."""
-    fixer = FIXERS[rule.fixer]
+    judge it; empty when they can. `tool`: the converter keeps the rule closed, after it."""
+    done = partial(Outcome, rule.id, safety="safe" if tool else rule.fix.safety, tool=tool)
     ui.step(f"{rule.id}: {fixer.summary}")
-    if _closed(root, rule):
-        return Outcome(rule.id, UNCHANGED, note=CLOSED), report
+    if not tool and _closed(root, rule):
+        return done(UNCHANGED, note=CLOSED), report
     try:
         changed = fixer.convert(read_repo(root))
     except Exception as error:  # a converter's bug: the tree is put back, the run goes on
         _reset(root)
-        return Outcome(rule.id, UNCHANGED, note=_failure(error)), report
+        return done(UNCHANGED, note=_failure(error)), report
     _stage(root, changed)
     if not git(root, "diff", "--cached", "--name-only"):
-        return Outcome(rule.id, UNCHANGED, note="nothing to change"), report
+        return done(UNCHANGED, note=NOTHING), report
     if not batch.keep:
         ui.write_line(git(root, "diff", "--cached"))
     after = score.score_repo(root)
@@ -336,7 +360,7 @@ def _apply(
     if broken:
         _reset(root)
         note = f"turned {', '.join(broken)} red: undone (a converter bug, to report to ion-repo)"
-        return Outcome(rule.id, REVERTED, tuple(changed), note), report
+        return done(REVERTED, tuple(changed), note), report
     failure = None if unverified else checks.first_failure(root, judges)
     builds = checks.image_builds(root, changed)
     build_failure = checks.first_failure(root, builds) if failure is None else None
@@ -356,16 +380,16 @@ def _apply(
         else:
             _reset(root)
             note = f"`{failure.check}` turned red: a run would set it aside"
-        return Outcome(rule.id, REVERTED, tuple(changed), note), report
+        return done(REVERTED, tuple(changed), note), report
     if batch.keep:
         checks.forget_log(root, rule.id)
     proven = [*map(str, judges), *(str(build) for build in builds if not unverified)]
     body = f"{unverified}" if unverified else f"Checked: {', '.join(proven)}"
     git(root, "commit", "-q", "-m", message[0], "-m", f"{message[1]}\n\n{body}")
-    left = _status(after, rule.id) == score.FAILED
+    left = not tool and _status(after, rule.id) == score.FAILED
     notes = [*([unverified] if unverified else []), *(["a gap left for judgment"] if left else [])]
     status = PARTIAL if left else FIXED
-    return Outcome(rule.id, status, tuple(changed), "; ".join(notes), points), after
+    return done(status, tuple(changed), "; ".join(notes), points), after
 
 
 def _message(rule: Rule, summary: str, before: int | None, after: int | None) -> tuple[str, str]:
@@ -434,25 +458,31 @@ def _stage(root: Path, changed: list[str]) -> None:
 
 def _dry_run(copy: Path, rules: list[Rule]) -> FixReport:
     before = score.score_repo(copy).score
-    outcomes = []
-    for rule in rules:
-        fixer = FIXERS[rule.fixer]
-        try:
-            changed = fixer.convert(read_repo(copy))
-        except Exception as error:  # a converter's bug: the next one still shows its diff
-            _reset(copy)
-            ui.write_line(
-                f"\n  {ui.paint(rule.id, ui.FIRE, bold=True)}  not changed: {_failure(error)}"
-            )
-            outcomes.append(Outcome(rule.id, UNCHANGED, note=_failure(error)))
-            continue
-        _stage(copy, changed)
-        diff = git(copy, "diff", "--cached", "--stat")
-        ui.write_line(f"\n  {ui.paint(rule.id, ui.FIRE, bold=True)}  {fixer.summary}")
-        ui.write_line(git(copy, "diff", "--cached") or "  (nothing to change)")
-        git(copy, "commit", "-q", "--allow-empty", "-m", rule.id)
-        status = FIXED if diff else UNCHANGED
-        outcomes.append(Outcome(rule.id, status, tuple(changed), "dry run"))
+    outcomes = [_preview(copy, rule, FIXERS[rule.fixer]) for rule in rules]
+    for keeper, rule in _keepers(outcomes):
+        outcome = _preview(copy, rule, keeper.fixer, tool=keeper.tool)
+        if outcome.status == FIXED or outcome.note != "dry run":
+            outcomes.append(outcome)
     ui.note("Dry run: nothing written. ion repo fix to apply.")
     after = score.score_repo(copy).score if outcomes else before
     return FixReport(before, after, tuple(outcomes), dry_run=True)
+
+
+def _preview(copy: Path, rule: Rule, fixer: Fixer, *, tool: str = "") -> Outcome:
+    """One converter's diff on the throwaway copy, no check run."""
+    done = partial(Outcome, rule.id, safety="safe" if tool else rule.fix.safety, tool=tool)
+    title = ui.paint(rule.id, ui.FIRE, bold=True)
+    try:
+        changed = fixer.convert(read_repo(copy))
+    except Exception as error:  # a converter's bug: the next one still shows its diff
+        _reset(copy)
+        ui.write_line(f"\n  {title}  not changed: {_failure(error)}")
+        return done(UNCHANGED, note=_failure(error))
+    _stage(copy, changed)
+    diff = git(copy, "diff", "--cached", "--stat")
+    if diff or not tool:
+        unsafe = "  (unsafe: read its diff)" if rule.fix.safety == "unsafe" and not tool else ""
+        ui.write_line(f"\n  {title}  {fixer.summary}{unsafe}")
+        ui.write_line(git(copy, "diff", "--cached") or "  (nothing to change)")
+    git(copy, "commit", "-q", "--allow-empty", "-m", rule.id)
+    return done(FIXED if diff else UNCHANGED, tuple(changed), "dry run")

@@ -17,6 +17,8 @@ class Outcome:
     files: tuple[str, ...] = ()
     note: str = ""
     points: int | None = None  # what the commit added to the score
+    safety: str = ""  # safe or unsafe, as ruff marks its fixes
+    tool: str = ""  # the tool laid to keep the rule closed (ruff, zizmor)
 
 
 @dataclass(frozen=True)
@@ -39,8 +41,7 @@ def as_json(report: FixReport) -> str:
 def summary(report: FixReport) -> list[str]:
     """The lines of the panel that ends a run."""
     lines = [
-        f"{found.rule}: {found.status}{_points(found)}{f' ({found.note})' if found.note else ''}"
-        for found in report.outcomes
+        f"{_name(found)}: {found.status}{_points(found)}{_note(found)}" for found in report.outcomes
     ]
     lines.append(
         f"score: {report.before} → {report.after} (ion repo score for what is left to judgment)"
@@ -49,6 +50,17 @@ def summary(report: FixReport) -> list[str]:
         lines.append(f"{report.unverified}: read each commit before merging")
     lines += [f"not judging: {reason}" for reason in report.not_judging]
     return lines
+
+
+def _name(outcome: Outcome) -> str:
+    return f"{outcome.rule}, kept by {outcome.tool}" if outcome.tool else outcome.rule
+
+
+def _note(outcome: Outcome) -> str:
+    unsafe = outcome.safety == "unsafe" and outcome.status in (FIXED, PARTIAL)
+    notes = [outcome.note, "unsafe: read its diff" if unsafe else ""]
+    said = "; ".join(note for note in notes if note)
+    return f" ({said})" if said else ""
 
 
 def _points(outcome: Outcome) -> str:
