@@ -1,4 +1,4 @@
-"""`ion repo score`: any repo measured against the grid in seconds, without a token.
+"""`ion repo score`: any repo measured against the Ion standard in seconds, without a token.
 
 Each scored rule (level `adopt`) whose facts the repo has runs its detector; a rule with nothing
 to look at (`n/a`) or outside the repo's stacks is left out of the count, and a waived one
@@ -28,7 +28,7 @@ PASSED, FAILED, WAIVED, LEFT_OUT = "pass", "fail", "waived", "n/a"
 BY_SCRIPT, BY_JUDGMENT = "ion repo fix", "by judgment (Claude Code)"
 TOP_GAPS = 3
 SHOWN_LOCATIONS = 3
-NOT_COVERED = ": not covered by the grid yet"
+NOT_COVERED = ": not covered by the Ion standard yet"
 # Facts that say how the repo is worked rather than what it is made of.
 NOT_STACKS = frozenset({"agent", "github"})
 # Manifests of stacks the grid does not cover yet: named beside the stacks it scores, listed at
@@ -362,7 +362,7 @@ def screen(report: Report, *, every: bool = False) -> list[str]:
         stacks += f"  ·  not scored yet: {', '.join(languages)}"
     lines.append(ui.paint(stacks, ui.STONE))
     if report.uncovered and not found_stacks:
-        only = "  universal rules only: the grid does not know this repo's stack"
+        only = "  universal rules only: the Ion standard does not know this repo's stack"
         lines.append(ui.paint(only, ui.STONE))
     counted = [found for found in report.findings if found.status in (PASSED, FAILED)]
     passed = sum(found.status == PASSED for found in counted)
@@ -397,11 +397,11 @@ def screen(report: Report, *, every: bool = False) -> list[str]:
         left_out = [found for found in report.findings if found.status == LEFT_OUT]
         lines += _section("Nothing to look at", left_out, ui.STONE, locations=False, every=every)
     if report.uncovered or report.misfired:
-        lines.append(f"\n  {ui.paint('What the grid does not know', ui.FIRE, bold=True)}")
+        lines.append(f"\n  {ui.paint('What the Ion standard does not know', ui.FIRE, bold=True)}")
         for line in (*report.uncovered, *report.misfired):
             lines.append(ui.paint(f"    {line}", ui.STONE))
     hint = "" if every else "--all for every rule and location · "
-    lines.append(ui.paint(f"\n  {hint}ion repo grid <ID> for a rule in full", ui.STONE))
+    lines.append(ui.paint(f"\n  {hint}ion repo standard <ID> for a rule in full", ui.STONE))
     lines.append(
         ui.paint('  A deviation this repo accepts: ion repo waive <ID> --reason "…"', ui.STONE)
     )

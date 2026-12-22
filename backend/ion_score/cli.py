@@ -1,7 +1,8 @@
-"""Command-line interface: reads the arguments, calls the grid, writes the result.
+"""Command-line interface: reads the arguments, calls the Ion standard, writes the result.
 
-No computation here ([THIN-CLI]): the work lives in the grid's modules. ion-repo builds its
-`ion repo grid`, `ion repo score` and `ion repo fix` from the same `add_*_arguments` and `run_*`.
+No computation here ([THIN-CLI]): the work lives in the other modules. ion-repo builds its
+`ion repo standard`, `ion repo score` and `ion repo fix` from the same `add_*_arguments` and
+`run_*`.
 """
 
 import argparse
@@ -143,9 +144,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=PROGRAM, description=__doc__)
     parser.add_argument("--version", action="version", version=f"%(prog)s {version(DISTRIBUTION)}")
     commands = parser.add_subparsers(dest="command", required=True)
-    add_grid_arguments(commands.add_parser("grid", help="the rules held as the best, with sources"))
+    add_grid_arguments(
+        commands.add_parser(
+            "standard", aliases=["grid"], help="the Ion standard: its rules, with sources"
+        )
+    )
     add_score_arguments(
-        commands.add_parser("grade", help="any repo measured against the grid, in seconds")
+        commands.add_parser("grade", help="any repo measured against the Ion standard, in seconds")
     )
     add_fix_arguments(
         commands.add_parser("fix", help="close by script every gap a script can close")
@@ -160,7 +165,7 @@ def main(
     out, err = out or sys.stdout, err or sys.stderr
     arguments = build_parser().parse_args(argv)
     try:
-        if arguments.command == "grid":
+        if arguments.command in ("standard", "grid"):
             run_grid(arguments, out)
         elif arguments.command == "grade":
             # Only a person at a terminal says yes: a script or a Claude session is never asked.

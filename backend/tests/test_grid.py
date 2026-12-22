@@ -512,7 +512,7 @@ def test_drafts_wait_behind_their_level(capsys: pytest.CaptureFixture[str]) -> N
     assert cli.main(["grid"]) == cli.EXIT_OK
     default = capsys.readouterr().out
     assert "PINNED-ACTIONS" in default and "SEALED-DOMAIN" not in default
-    assert "ion repo grid --level assess" in default
+    assert "ion repo standard --level assess" in default
 
     assert cli.main(["grid", "--level", "assess"]) == cli.EXIT_OK
     assert "SEALED-DOMAIN" in capsys.readouterr().out

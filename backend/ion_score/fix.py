@@ -78,7 +78,7 @@ def plan(root: Path, only: str | None = None) -> list[Rule]:
         wanted = only.upper()
         named = [rule for rule in load_rules() if rule.id == wanted]
         if not named:
-            raise IonError(f"no rule {only}: ion repo grid lists them")
+            raise IonError(f"no rule {only}: ion repo standard lists them")
         if not named[0].is_scored and named[0].fixer in FIXERS:
             return named
         rules = [rule for rule in rules if rule.id == wanted]
@@ -258,7 +258,7 @@ def _apply(
     report: score.Report,
     branch: str,
 ) -> tuple[Outcome, score.Report]:
-    """One converter, proven, and the grid after it. `unverified` says why the checks cannot
+    """One converter, proven, and the score after it. `unverified` says why the checks cannot
     judge it; empty when they can."""
     fixer = FIXERS[rule.fixer]
     ui.step(f"{rule.id}: {fixer.summary}")
@@ -311,7 +311,7 @@ def _apply(
 def _message(rule: Rule, summary: str, before: int | None, after: int | None) -> tuple[str, str]:
     """The subject and body of a converter's commit: why, the source, the points won."""
     source = rule.sources[0].url if rule.sources else ""
-    body = f"{rule.why}\n\nSource: {source}\nRule: ion repo grid {rule.id}"
+    body = f"{rule.why}\n\nSource: {source}\nRule: ion repo standard {rule.id}"
     if before is not None and after is not None:
         body += f"\nScore: {before} → {after} ({after - before:+d})"
     return f"fix({rule.id}): {summary}", body
