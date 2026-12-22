@@ -10,8 +10,10 @@ why = "A bare except swallows KeyboardInterrupt and every bug along with the err
 applies = ["python"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = "Name the exception the block means to catch; where any error must be caught, write `except Exception:` and log it with its traceback."
 
 [detector]
 kind = "regex"

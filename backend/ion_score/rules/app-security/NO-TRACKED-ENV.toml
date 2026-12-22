@@ -8,9 +8,12 @@ regime = "strict"
 profiles = ["solo", "association", "company", "university", "enterprise"]
 why = "A repo should be publishable at any moment without leaking a credential; a committed .env leaks them all."
 applies = []
-fixer = "untrack_env"
 since = "0.4.1"
 charter_rule = "SECRETS"
+
+[fix]
+converter = "untrack_env"
+safety = "unsafe"
 
 [detector]
 kind = "file"

@@ -10,8 +10,10 @@ why = "Debug pages show settings, code and queries to anyone who triggers an err
 applies = ["django"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = '''Read `DEBUG` from the environment, off unless said (`DEBUG = os.environ.get("DEBUG") == "1"`), and set it in the local `.env` only.'''
 
 [detector]
 kind = "regex"

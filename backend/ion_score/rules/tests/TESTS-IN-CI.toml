@@ -10,8 +10,11 @@ why = "Tests that do not run on each change stop proving anything."
 applies = []
 detectable = "script"
 fixable = "script"
-fixer = "add_test_job"
 since = "0.4.2"
+
+[fix]
+converter = "add_test_job"
+safety = "safe"
 
 [detector]
 kind = "regex"

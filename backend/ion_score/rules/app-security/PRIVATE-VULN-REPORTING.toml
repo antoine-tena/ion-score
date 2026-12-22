@@ -10,8 +10,10 @@ why = "Whoever finds a flaw can tell the team without telling the world first."
 applies = ["github"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.10"
+
+[fix]
+recipe = "Turn on private vulnerability reporting in the repository's settings on GitHub (Settings, Code security) and say in SECURITY.md where to report."
 
 [detector]
 kind = "python"

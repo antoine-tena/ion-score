@@ -93,10 +93,7 @@ def describe(rule: Rule) -> list[tuple[str, str]]:
         ("regime", rule.regime),
         ("profiles", ", ".join(rule.profiles)),
         ("detected", _detector_label(rule)),
-        (
-            "fixed",
-            f"ion repo fix ({rule.fixer})" if rule.fixer else "by judgment (Claude, roadmap)",
-        ),
+        ("fixed", _fix_label(rule)),
     ]
     if rule.charter_rule:
         lines.append(("charter", f"[{rule.charter_rule}] in ion-repo's repos"))
@@ -109,6 +106,15 @@ def describe(rule: Rule) -> list[tuple[str, str]]:
     ]
     lines.append(("waive", f'ion repo waive {rule.id} --reason "why this repo differs"'))
     return lines
+
+
+def _fix_label(rule: Rule) -> str:
+    fix = rule.fix
+    if fix.converter:
+        return f"ion repo fix ({fix.converter}, {fix.safety})"
+    if fix.ruff:
+        return f"ion repo fix (ruff {fix.ruff}, {fix.safety})"
+    return f"by judgment: {fix.recipe}" if fix.recipe else "by judgment (Claude, roadmap)"
 
 
 def _detector_label(rule: Rule) -> str:

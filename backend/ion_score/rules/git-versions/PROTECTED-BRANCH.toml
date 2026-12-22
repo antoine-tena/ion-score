@@ -10,8 +10,10 @@ why = "A force push or a deletion erases history everyone builds on, and no one 
 applies = ["github"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.10"
+
+[fix]
+recipe = "On GitHub, a ruleset on the default branch that blocks force pushes and deletion (Settings, Rules), after the owner says yes."
 
 [detector]
 kind = "python"

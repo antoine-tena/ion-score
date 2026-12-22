@@ -10,9 +10,11 @@ why = "Each `any` switches the type checker off where it is needed most."
 applies = ["typescript"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.1"
 charter_rule = "NO-ANY"
+
+[fix]
+recipe = "Type each place: the value's real type when known, otherwise `unknown` narrowed by a check before use. Run the type checker after each file."
 
 [detector]
 kind = "regex"

@@ -10,8 +10,11 @@ why = "A rule only the author's editor checks is a suggestion."
 applies = []
 detectable = "script"
 fixable = "script"
-fixer = "add_lint_job"
 since = "0.4.2"
+
+[fix]
+converter = "add_lint_job"
+safety = "safe"
 
 [detector]
 kind = "regex"

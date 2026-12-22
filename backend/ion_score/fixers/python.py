@@ -4,17 +4,20 @@ import re
 import shutil
 import subprocess
 import tomllib
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
 from ion_score.facts import Repo
 from ion_score.fixers import Fixer, register
-from ion_score.shell import IonError
+from ion_score.model import load_rules
+from ion_score.shell import INSTALL_HINTS, IonError
 
 BACKPORT = re.compile(
     r"(?i)^\s*[\"']?(typing|enum34|futures|pathlib|dataclasses)\s*([<>=~!;\"',]|$)"
 )
 RUFF_SELECT = ("E4", "E7", "E9", "F", "I", "UP")
 SAFE_FIXES = "I,UP,RUF100"
+RUFF_TIMEOUT_SECONDS = 600
 
 
 def _write(repo: Repo, name: str, text: str) -> None:
@@ -150,6 +153,31 @@ def add_ruff(repo: Repo) -> list[str]:
     return [name]
 
 
+def ruff_codes(codes: str, safety: str) -> Callable[[Repo], list[str]]:
+    """The converter of a rule whose `[fix]` names ruff codes: their fixes, the unsafe ones too
+    when the rule says `unsafe`. Returns the Python files changed."""
+
+    def convert(repo: Repo) -> list[str]:
+        if shutil.which("uvx") is None:
+            raise IonError(f"uv is needed to run ruff: {INSTALL_HINTS['uv']}")
+        sources = [name for name in repo.matching("**/*.py") if (repo.root / name).is_file()]
+        before = {name: (repo.root / name).read_bytes() for name in sources}
+        unsafe = ["--unsafe-fixes"] if safety == "unsafe" else []
+        done = subprocess.run(
+            ["uvx", "ruff", "check", "--fix", *unsafe, "--select", codes, "--quiet", "."],
+            cwd=repo.root,
+            capture_output=True,
+            text=True,
+            timeout=RUFF_TIMEOUT_SECONDS,
+            check=False,
+        )
+        if done.returncode > 1:  # 1: violations without a fix are left
+            raise IonError(f"ruff failed: {done.stderr.strip()[-200:]}")
+        return [name for name in sources if (repo.root / name).read_bytes() != before[name]]
+
+    return convert
+
+
 def ts_expect_error(repo: Repo) -> list[str]:
     """`@ts-ignore` → `@ts-expect-error`: the type checker then says when it is no longer needed."""
     changed = []
@@ -172,3 +200,8 @@ register(
 )
 register(Fixer("add_ruff", add_ruff, "ruff set up, its safe fixes applied", network=True))
 register(Fixer("ts_expect_error", ts_expect_error, "@ts-expect-error rather than @ts-ignore"))
+for _rule in load_rules():
+    if _rule.fix.ruff:
+        _convert = ruff_codes(_rule.fix.ruff, _rule.fix.safety)
+        _summary = f"ruff's {_rule.fix.ruff} fixes applied"
+        register(Fixer(_rule.fixer, _convert, _summary, network=True))
