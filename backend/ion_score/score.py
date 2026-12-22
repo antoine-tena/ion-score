@@ -362,10 +362,13 @@ def _summary(report: Report, *, every: bool) -> list[str]:
     lines = header.wrapped("  ·  ".join(pillars), ui.STONE_LIGHT)
     found_stacks = [fact for fact in report.facts if fact not in NOT_STACKS]
     stacks = f"stacks: {', '.join(found_stacks) or 'none found'}"
+    said = [stacks]
     if languages := _languages(report.uncovered):
         # A visitor's Go or Rust repo: the number holds none of its language's rules yet.
-        stacks += f"  ·  not scored yet: {', '.join(languages)}"
-    lines += header.wrapped(stacks, ui.STONE)
+        missing = f"not scored yet: {', '.join(languages)}"
+        together = f"{stacks}  ·  {missing}"
+        said = [together] if len(together) < header.SCREEN_COLUMNS - 2 else [stacks, missing]
+    lines += [line for text in said for line in header.wrapped(text, ui.STONE)]
     if report.uncovered and not found_stacks:
         only = "universal rules only: the Ion standard does not know this repo's stack"
         lines += header.wrapped(only, ui.STONE)
