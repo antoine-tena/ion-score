@@ -136,9 +136,11 @@ def load_rule(path: Path) -> Rule:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as error:
         raise GridError(f"{path}: {error}") from error
+    if data.get("fixer"):
+        raise GridError(f"{path}: `fixer` is now `converter` in a [fix] block")
     try:
         scope = data["scope"]
-        fix = _fix(data.get("fix") or {"converter": data.get("fixer", "")})
+        fix = _fix(data.get("fix", {}))
         return Rule(
             id=str(data["id"]),
             title=str(data["title"]),
