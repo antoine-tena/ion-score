@@ -52,7 +52,8 @@ uv tool install --editable backend   # depuis la racine : la commande sur tout l
 - `ion-score grid [ID]` : les règles tenues pour les meilleures, avec leurs sources (`--theme`,
   `--scope`, `--level`).
 - `ion-score grade [chemin]` : la note d'un dépôt face à la grille (`--json`, `--badge`, `--all`,
-  `--roadmap [--write]`, `--rule ID`, `--against REF`, `--online`).
+  `--roadmap [--write]`, `--rule ID`, `--against REF`, `--online`) ; `--fix` note, ferme par
+  script ce qui peut l'être (`fix`), puis note la branche produite.
 - `ion-score fix [chemin]` : ferme par script les écarts qu'un script sait fermer, un commit par
   règle sur une branche `ion-repo/fix-<date>`, ton arbre intact. `--rule ID` (répétable, ou
   `ID,ID`) les seules règles à fermer, `--skip ID` celles à laisser ; `--dry-run` le plan et le
@@ -60,7 +61,11 @@ uv tool install --editable backend   # depuis la racine : la commande sur tout l
   `--json` le compte rendu seul sur la sortie standard (`schema`, `branch`, `before`, `after`,
   `outcomes`, `pull_request`…), la progression sur la sortie d'erreur ; `--pr` pousse la branche
   sur `origin` et ouvre (ou met à jour) sa pull request, avec le score avant et après et le
-  pourquoi de chaque commit (`gh` requis, rien de non poussé n'est publié).
+  pourquoi de chaque commit (`gh` requis, rien de non poussé n'est publié). Chaque règle dit dans
+  son bloc `[fix]` comment son écart se ferme : un convertisseur, des codes ruff, ou une recette
+  pour Claude ; `safety = "unsafe"` (au sens de ruff) signale un diff à relire. Après avoir fermé
+  une règle, `fix` pose le hook pre-commit et l'étape de CI de l'outil qui la tient fermée (ruff,
+  zizmor), seulement s'ils manquent et si l'outil passe déjà.
 
 Ce que l'outil lit et écrit hors de son code (les noms d'avant, du temps de kiln, restent lus) :
 
