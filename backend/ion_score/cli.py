@@ -76,6 +76,12 @@ def add_fix_arguments(parser: argparse.ArgumentParser) -> None:
         metavar="ID",
         help="leave these rules out (repeat it, or ID,ID)",
     )
+    parser.add_argument(
+        "--json", action="store_true", help="the outcomes as JSON, the progress on stderr"
+    )
+    parser.add_argument(
+        "--pr", action="store_true", help="push the branch and open its pull request (gh)"
+    )
 
 
 def _rule_list(value: str) -> list[str]:
@@ -146,17 +152,18 @@ def _run_roadmap(
     _write(out, roadmap.screen(report))
 
 
-def run_fix(arguments: argparse.Namespace) -> None:
-    from ion_score import fix
+def run_fix(arguments: argparse.Namespace, out: TextIO | None = None) -> None:
+    from ion_score import fix_command
 
-    if arguments.verify and not arguments.dry_run:
-        raise IonError("--verify goes with --dry-run: a real run always verifies")
-    fix.run(
+    fix_command.run(
         arguments.path.resolve(),
+        out or sys.stdout,
         dry_run=arguments.dry_run,
         verify=arguments.verify,
         only=arguments.rule or (),
         skip=arguments.skip or (),
+        machine=arguments.json,
+        open_pull_request=arguments.pr,
     )
 
 
@@ -196,7 +203,7 @@ def main(
             # Only a person at a terminal says yes: a script or a Claude session is never asked.
             run_score(arguments, input if is_interactive() else None, out)
         else:
-            run_fix(arguments)
+            run_fix(arguments, out)
     except IonError as error:
         err.write(f"{PROGRAM}: {error}\n")
         return EXIT_FAILURE
