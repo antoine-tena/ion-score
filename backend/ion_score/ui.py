@@ -127,6 +127,9 @@ def steps_elsewhere(spinner: Spinner | None) -> Iterator[None]:
 
 
 def success(message: str) -> None:
+    if not is_styled():
+        write_line(f"\n{message}")
+        return
     write_line(f"\n{paint('✓', MOSS, bold=True)} {paint(message, bold=True)}")
 
 
@@ -135,6 +138,9 @@ def note(message: str) -> None:
 
 
 def error(message: str) -> None:
+    if not is_styled(sys.stderr):
+        write_line(f"ion-repo: {message}", sys.stderr)
+        return
     mark = paint("✗", EMBER, bold=True, stream=sys.stderr)
     write_line(f"{mark} {paint('ion-repo', bold=True, stream=sys.stderr)}: {message}", sys.stderr)
 
