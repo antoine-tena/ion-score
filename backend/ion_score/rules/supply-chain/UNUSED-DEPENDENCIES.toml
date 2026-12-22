@@ -11,8 +11,11 @@ profiles = ["solo", "association", "company", "university", "enterprise"]
 why = "An unused dependency is still installed, updated, audited and trusted, for nothing."
 detectable = "approximate"
 fixable = "script"
-fixer = "remove_unused_dependencies"
 since = "0.4.5"
+
+[fix]
+converter = "remove_unused_dependencies"
+safety = "unsafe"
 
 [[sources]]
 url = "https://deptry.com/rules-violations/#unused-dependencies-dep002"
