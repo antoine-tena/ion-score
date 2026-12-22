@@ -1,4 +1,4 @@
-"""The waivers file: `waivers.toml`, and the `waivers.toml` of before still read."""
+"""The waivers file: `waivers.toml`, and its name of before still read."""
 
 import datetime
 from pathlib import Path
@@ -22,19 +22,25 @@ def test_waivers_toml_is_read(tmp_path: Path) -> None:
     assert waivers.waivers_path(tmp_path) == tmp_path / "waivers.toml"
 
 
+def test_the_two_names_differ() -> None:
+    # Split, so that no bulk rename makes them one again.
+    assert waivers.LEGACY_WAIVERS_FILE == "kiln-" + "waivers.toml"
+    assert waivers.WAIVERS_FILE == "waivers.toml"
+
+
 def test_kiln_waivers_toml_alone_is_still_read(tmp_path: Path) -> None:
-    (tmp_path / "waivers.toml").write_text(WAIVER)
+    (tmp_path / waivers.LEGACY_WAIVERS_FILE).write_text(WAIVER)
 
     found = waivers.load(tmp_path, TODAY)
 
     assert [waiver.rule for waiver in found.actives] == ["BARE-EXCEPT"]
     assert not found.errors
-    assert waivers.waivers_path(tmp_path) == tmp_path / "waivers.toml"
+    assert waivers.waivers_path(tmp_path) == tmp_path / waivers.LEGACY_WAIVERS_FILE
 
 
 def test_both_files_is_an_error_saying_which_to_keep(tmp_path: Path) -> None:
     (tmp_path / "waivers.toml").write_text(WAIVER)
-    (tmp_path / "waivers.toml").write_text(WAIVER.replace("BARE-EXCEPT", "LOGGING"))
+    (tmp_path / waivers.LEGACY_WAIVERS_FILE).write_text(WAIVER.replace("BARE-EXCEPT", "LOGGING"))
 
     found = waivers.load(tmp_path, TODAY)
 
