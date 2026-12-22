@@ -13,9 +13,11 @@ applies = ["agent"]
 advice = true
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.1"
 charter_rule = "AI-CONTEXT"
+
+[fix]
+recipe = "Write CLAUDE.md (or AGENTS.md) at the root: what the project is, a map of its folders, the commands that run and check it, the rules to follow. Keep it short and true."
 
 [detector]
 kind = "file"

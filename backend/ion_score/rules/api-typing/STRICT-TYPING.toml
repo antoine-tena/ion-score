@@ -10,9 +10,11 @@ why = "Types are the cheapest proof: a wrong call fails before the tests run."
 applies = ["python"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.1"
 charter_rule = "STRICT-TYPING"
+
+[fix]
+recipe = '''Set `strict = true` under `[tool.mypy]` (or `typeCheckingMode = "strict"` for pyright), then fix the errors by module; a module too large for one pass gets a named override to lift later.'''
 
 [detector]
 kind = "regex"
