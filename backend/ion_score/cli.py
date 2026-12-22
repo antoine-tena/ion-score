@@ -12,7 +12,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import TextIO
 
-from ion_score import score
+from ion_score import badge, score
 from ion_score.model import LEVELS, THEMES
 from ion_score.shell import IonError
 
@@ -37,7 +37,16 @@ def add_score_arguments(parser: argparse.ArgumentParser) -> None:
     _add_path_argument(parser)
     parser.add_argument("--json", action="store_true", help="the report as JSON")
     parser.add_argument("--all", action="store_true", help="every rule and every location")
-    parser.add_argument("--badge", action="store_true", help="a README badge (Markdown)")
+    parser.add_argument(
+        "--badge",
+        action="store_true",
+        help="a README badge (Markdown); with --json, the JSON a shields.io endpoint badge reads",
+    )
+    parser.add_argument(
+        "--endpoint",
+        metavar="URL",
+        help="with --badge: the badge that stays current, reading its JSON at this address",
+    )
     parser.add_argument(
         "--online",
         action="store_true",
@@ -82,6 +91,8 @@ def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
     root = arguments.path.resolve()
     if not root.is_dir():
         raise IonError(f"no folder {arguments.path}")
+    if arguments.endpoint and not arguments.badge:
+        raise IonError("--endpoint goes with --badge")
     if arguments.online:
         from ion_score import forge
 
@@ -95,15 +106,23 @@ def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
             _write(out, score.compared(score.score_repo(copy), report))
     elif arguments.rule or arguments.roadmap:
         _run_roadmap(arguments, root, report, out)
+    elif arguments.badge:
+        _write(out, [_badge(arguments, report.score)])
     elif arguments.json:
         _write(out, [score.as_json(report)])
-    elif arguments.badge:
-        _write(out, [score.badge(report)])
     else:
         from ion_score import gap_report
 
         _write(out, score.screen(report, every=arguments.all))
         gap_report.offer(root, report, ask)
+
+
+def _badge(arguments: argparse.Namespace, value: int | None) -> str:
+    if arguments.json:
+        return badge.endpoint_json(value)
+    if arguments.endpoint:
+        return badge.endpoint_markdown(arguments.endpoint)
+    return badge.static_markdown(value)
 
 
 def _run_roadmap(

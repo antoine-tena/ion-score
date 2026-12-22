@@ -16,7 +16,7 @@ from dataclasses import asdict, dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 
-from ion_score import checks, detectors, forge, ui
+from ion_score import badge, checks, detectors, forge, header, ui
 from ion_score.facts import Repo, read_repo
 from ion_score.model import PILLARS, Rule, load_rules
 from ion_score.waivers import Waivers
@@ -323,23 +323,6 @@ def refresh_end_of_life() -> None:
 # --- output ---------------------------------------------------------------------------------
 
 
-def badge(report: Report) -> str:
-    value = "n/a" if report.score is None else f"{report.score}%2F100"
-    color = (
-        "lightgrey"
-        if report.score is None
-        else "brightgreen"
-        if report.score >= 90
-        else "yellow"
-        if report.score >= 70
-        else "orange"
-        if report.score >= 50
-        else "red"
-    )
-    image = f"https://img.shields.io/badge/kiln_score-{value}-{color}"
-    return f"[![ion repo score]({image})](https://github.com/antoine-tena/ion-repo)"
-
-
 def as_json(report: Report) -> str:
     data = asdict(report)
     data["top_gaps"] = [found.rule for found in report.top_gaps()]
@@ -349,40 +332,14 @@ def as_json(report: Report) -> str:
 
 def screen(report: Report, *, every: bool = False) -> list[str]:
     """The report as the lines of a screen, painted for standard output."""
-    lines: list[str] = []
-    score = "n/a" if report.score is None else f"{report.score}/100"
-    title = ui.paint("ion repo score", ui.FIRE, bold=True)
-    lines.append(f"\n  {title}  {ui.paint(score, ui.GLOW, bold=True)}")
-    pillars = [f"{pillar} {value}" for pillar, value in report.pillars.items() if value is not None]
-    lines.append(ui.paint(f"  {'  ·  '.join(pillars)}", ui.STONE_LIGHT))
-    found_stacks = [fact for fact in report.facts if fact not in NOT_STACKS]
-    stacks = f"  stacks: {', '.join(found_stacks) or 'none found'}"
-    if languages := _languages(report.uncovered):
-        # A visitor's Go or Rust repo: the number holds none of its language's rules yet.
-        stacks += f"  ·  not scored yet: {', '.join(languages)}"
-    lines.append(ui.paint(stacks, ui.STONE))
-    if report.uncovered and not found_stacks:
-        only = "  universal rules only: the Ion standard does not know this repo's stack"
-        lines.append(ui.paint(only, ui.STONE))
     counted = [found for found in report.findings if found.status in (PASSED, FAILED)]
     passed = sum(found.status == PASSED for found in counted)
-    lines.append(ui.paint(f"  {passed} of {len(counted)} rules met", ui.STONE))
-    if any(found.detail == forge.UNKNOWN for found in report.findings):
-        lines.append(ui.paint(f"  {forge.UNKNOWN} (gh auth login)", ui.STONE))
-    if report.not_utf8:
-        shown = report.not_utf8 if every else report.not_utf8[:SHOWN_LOCATIONS]
-        more = (
-            f" and {len(report.not_utf8) - len(shown)} more"
-            if len(shown) < len(report.not_utf8)
-            else ""
-        )
-        lines.append(
-            ui.paint(f"  not UTF-8, read all the same: {', '.join(shown)}{more}", ui.STONE)
-        )
+    lines = header.head(report.score, f"{passed} of {len(counted)} rules met")
+    lines += _summary(report, every=every)
     if top := report.top_gaps():
         lines.append(f"\n  {ui.paint('Close first', ui.FIRE, bold=True)}")
         for found in top:
-            lines.append(f"    {ui.paint(found.rule, ui.EMBER, bold=True)}  {found.title}")
+            lines += _rule_line(found, ui.EMBER)
     lines += _section("Gaps", report.gaps, ui.EMBER, locations=True, every=every)
     lines += _section(
         "Advice (out of the score)", list(report.advice), ui.STONE, locations=True, every=every
@@ -396,10 +353,41 @@ def screen(report: Report, *, every: bool = False) -> list[str]:
         lines += _section("Met", met, ui.MOSS, locations=False, every=every)
         left_out = [found for found in report.findings if found.status == LEFT_OUT]
         lines += _section("Nothing to look at", left_out, ui.STONE, locations=False, every=every)
+    return lines + _footer(report, every=every)
+
+
+def _summary(report: Report, *, every: bool) -> list[str]:
+    """Under the score: the pillars, the stacks, and what keeps the number from being whole."""
+    pillars = [f"{pillar} {value}" for pillar, value in report.pillars.items() if value is not None]
+    lines = header.wrapped("  ·  ".join(pillars), ui.STONE_LIGHT)
+    found_stacks = [fact for fact in report.facts if fact not in NOT_STACKS]
+    stacks = f"stacks: {', '.join(found_stacks) or 'none found'}"
+    if languages := _languages(report.uncovered):
+        # A visitor's Go or Rust repo: the number holds none of its language's rules yet.
+        stacks += f"  ·  not scored yet: {', '.join(languages)}"
+    lines += header.wrapped(stacks, ui.STONE)
+    if report.uncovered and not found_stacks:
+        only = "universal rules only: the Ion standard does not know this repo's stack"
+        lines += header.wrapped(only, ui.STONE)
+    if any(found.detail == forge.UNKNOWN for found in report.findings):
+        lines += header.wrapped(f"{forge.UNKNOWN} (gh auth login)", ui.STONE)
+    if report.not_utf8:
+        shown = report.not_utf8 if every else report.not_utf8[:SHOWN_LOCATIONS]
+        more = (
+            f" and {len(report.not_utf8) - len(shown)} more"
+            if len(shown) < len(report.not_utf8)
+            else ""
+        )
+        lines += header.wrapped(f"not UTF-8, read all the same: {', '.join(shown)}{more}", ui.STONE)
+    return lines
+
+
+def _footer(report: Report, *, every: bool) -> list[str]:
+    lines: list[str] = []
     if report.uncovered or report.misfired:
         lines.append(f"\n  {ui.paint('What the Ion standard does not know', ui.FIRE, bold=True)}")
         for line in (*report.uncovered, *report.misfired):
-            lines.append(ui.paint(f"    {line}", ui.STONE))
+            lines += header.wrapped(line, ui.STONE, indent=4, hanging=2)
     hint = "" if every else "--all for every rule and location · "
     lines.append(ui.paint(f"\n  {hint}ion repo standard <ID> for a rule in full", ui.STONE))
     lines.append(
@@ -407,11 +395,20 @@ def screen(report: Report, *, every: bool = False) -> list[str]:
     )
     if report.gaps:
         # An old repo's gaps run to a hundred lines: the score, said again where the eye ends.
+        title = ui.paint("ion repo score", ui.FIRE, bold=True)
+        score = "n/a" if report.score is None else f"{report.score}/100"
+        color = badge.TERMINAL_COLORS[badge.band(report.score)]
         gaps = f"{len(report.gaps)} gap{'s' if len(report.gaps) > 1 else ''}"
         lines.append(
-            f"\n  {title}  {ui.paint(score, ui.GLOW, bold=True)}  {ui.paint(gaps, ui.STONE)}"
+            f"\n  {title}  {ui.paint(score, color, bold=True)}  {ui.paint(gaps, ui.STONE)}"
         )
     return lines
+
+
+def _rule_line(found: Finding, color: ui.Color) -> list[str]:
+    """The rule's ID in its colour, then its title, wrapped under itself."""
+    first, *others = header.wrapped(f"{found.rule}  {found.title}", indent=4, hanging=2)
+    return [first.replace(found.rule, ui.paint(found.rule, color, bold=True), 1), *others]
 
 
 def _section(
@@ -422,16 +419,18 @@ def _section(
     lines: list[str] = []
     lines.append(f"\n  {ui.paint(title, ui.FIRE, bold=True)}")
     for found in findings:
-        lines.append(f"    {ui.paint(found.rule, color, bold=True)}  {found.title}")
+        lines += _rule_line(found, color)
         if not locations:
             continue
-        lines.append(ui.paint(f"      why: {found.why}", ui.STONE_LIGHT))
+        lines += header.wrapped(f"why: {found.why}", ui.STONE_LIGHT, indent=6)
         where = found.locations if every else found.locations[:SHOWN_LOCATIONS]
         for location in where:
             lines.append(ui.paint(f"      {location}", ui.STONE))
         if (more := len(found.locations) - len(where)) > 0:
             lines.append(ui.paint(f"      … and {more} more", ui.STONE))
         if found.detail:
-            lines.append(ui.paint(f"      {found.detail}", ui.STONE))
-        lines.append(ui.paint(f"      fix: {found.fix} · source: {found.source}", ui.STONE))
+            lines += header.wrapped(found.detail, ui.STONE, indent=6)
+        # The source on its own line, whole: an address cut in two is no longer a link.
+        lines.append(ui.paint(f"      fix: {found.fix}", ui.STONE))
+        lines.append(ui.paint(f"      source: {found.source}", ui.STONE))
     return lines

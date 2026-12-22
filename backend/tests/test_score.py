@@ -203,7 +203,7 @@ def test_json_badge_and_screen(
     assert {"rule", "status", "why", "source", "fix", "locations"} <= set(data["findings"][0])
 
     cli.main(["grade", str(root), "--badge"])
-    assert "img.shields.io/badge/kiln_score-" in capsys.readouterr().out
+    assert "img.shields.io/badge/ion_score-" in capsys.readouterr().out
 
     cli.main(["grade", str(root)])
     screen = capsys.readouterr().out
