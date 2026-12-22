@@ -28,3 +28,14 @@ rule ships with its passing and failing examples.
   step that writes, flagged.
 - [ ] **CI05** `PULL-REQUEST-TARGET` (scored): flagged when the workflow checks out or runs the pull
   request's head; `workflow_run` with downloaded artifacts too (zizmor's dangerous-triggers).
+
+Measured on 22 December 2026 (ion-repo#T-359; ion-repo `docs/_archive/2026-12-22-engines-weighed/`, section 4, and section 5), for the workflow rules:
+- [ ] `PINNED-ACTIONS`, `PULL-REQUEST-TARGET`, `WORKFLOW-PERMISSIONS` and `WORKFLOW-INJECTION` by
+  zizmor. It finds what ours finds on django (66 and 3) and more: permissions 5 on django, 2 on nuxt,
+  2 on saleor; injections 10 and 23, low severity. The threshold for low-severity
+  `template-injection` is chosen here.
+- [ ] A `zizmor: ignore` with its reason is honoured (4 on nuxt that ours flags).
+- [ ] `WORKFLOW-INJECTION`'s converter by `zizmor --fix`, which also covers inputs and `ref_name`.
+- [ ] Bug, in ours (`move_to_env`) and in zizmor's fix: an expression inside single quotes or a quoted
+  heredoc is broken, the script then prints the variable's name. The test first; these cases are
+  left as they are and reported.

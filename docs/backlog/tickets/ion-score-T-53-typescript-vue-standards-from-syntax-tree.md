@@ -36,3 +36,7 @@ rule ships with its passing and failing examples.
 - [ ] **CS38** `ESM`: `"type": "module"` and no `require()` in TypeScript. L1 · fix J · trial.
 - [ ] **CS39** `NO-VAR` and `STRICT-EQUALITY` (JS): `let` and `const`, `===`. L2 · fix S · adopt.
 - [ ] **CS44** `NO-NESTED-TERNARY`. L2 · fix J · trial.
+
+`NO-ANY` goes to oxlint in ion-score#T-52 (measured on 22 December 2026, ion-repo#T-359): the
+TypeScript rules above that oxlint already has (`CS36`, `CS39`, `CS44`…) take it as their detector too,
+rather than a parser of ours.

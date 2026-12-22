@@ -35,3 +35,11 @@ ones they would replace.
 - [ ] **F23** A missing tool never fails a rule: "unknown: install ion-score's tools extra, or run with
   `--deep`".
 - [ ] **F24** A `ion-score[tools]` extra bringing the tools that ship as wheels in one install.
+
+Measured on 22 December 2026 (ion-repo#T-359; ion-repo `docs/_archive/2026-12-22-engines-weighed/`, section 4; public corpora), for F02:
+- [ ] `NAIVE-DATETIMES` by ruff's `DTZ003`, `DTZ004`, `DTZ005` (the same 140 places on django) and
+  `NOQA-CODES` by `PGH004` (153 on django; ours finds 8, it misses `# NOQA` in capitals): replaced.
+- [ ] `S608` beside `SQL-PARAMETERS`, not instead: 58 and 74 places on django, 30 shared.
+- [ ] Fixtures for `E722` (`BARE-EXCEPT`) and `PGH003` (`TYPE-IGNORE-CODES`): both tools find none on
+  the corpora, so nothing is proven yet.
+- [ ] Scores move: said in the release note.

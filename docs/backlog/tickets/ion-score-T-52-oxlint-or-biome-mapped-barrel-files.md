@@ -20,3 +20,8 @@ rule ships with its passing and failing examples.
   native binaries (ion-repo#T-144 measures them).
 - [ ] **ST12** `NO-BARREL-FILES`: no `index.ts` re-exporting a whole folder (slower bundles and
   tests, one more hop for Claude). L2 · fix J · assess.
+
+Measured on 22 December 2026 (ion-repo#T-359; ion-repo `docs/_archive/2026-12-22-engines-weighed/`, section 4): on nuxt, `NO-ANY` finds 961
+lines, oxlint's `no-explicit-any` 1,675, 940 shared. Ours misses 735 (`any[]`, `Record<string, any>`)
+and flags 21 in strings and comments; oxlint 0.22 s, ours 0.71 s.
+- [ ] `NO-ANY` by oxlint: `any[]` and `Record<string, any>` found, `any` in a string or a comment not.
