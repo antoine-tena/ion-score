@@ -113,6 +113,8 @@ class Finding:
     locations: tuple[str, ...] = ()
     detail: str = ""
     confirm: bool = False  # an approximate detector: Claude confirms or dismisses each place
+    recipe: str = ""  # how Claude closes a gap no script closes
+    safety: str = ""  # safe or unsafe, when `ion repo fix` closes it
 
     @property
     def by_script(self) -> bool:
@@ -236,6 +238,8 @@ def _finding(rule: Rule, repo: Repo, waivers: Waivers) -> Finding:
         locations=locations if status != PASSED else (),
         detail=outcome.detail if status != PASSED else "",
         confirm=rule.detectable == "approximate",
+        recipe=rule.fix.recipe,
+        safety=rule.fix.safety,
     )
 
 
@@ -433,5 +437,6 @@ def _section(
             lines.append(ui.paint(f"      … and {more} more", ui.STONE))
         if found.detail:
             lines.append(ui.paint(f"      {found.detail}", ui.STONE))
-        lines.append(ui.paint(f"      fix: {found.fix} · source: {found.source}", ui.STONE))
+        how = f"{found.fix} (unsafe: read its diff)" if found.safety == "unsafe" else found.fix
+        lines.append(ui.paint(f"      fix: {how} · source: {found.source}", ui.STONE))
     return lines

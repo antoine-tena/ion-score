@@ -48,6 +48,8 @@ def screen(report: Report) -> list[str]:
             )
         if found.detail:
             lines.append(ui.paint(f"     {found.detail}", ui.STONE))
+        if found.recipe:
+            lines.append(ui.paint(f"     how: {found.recipe}", ui.STONE_LIGHT))
         if log := logs.get(found.rule):
             lines.append(
                 ui.paint(f"     ion repo fix's commit broke a check, set aside: {log}", ui.STONE)
@@ -70,6 +72,8 @@ def rule_screen(found: Finding | None, rule_id: str) -> list[str]:
         lines.append(ui.paint(f"    {location}", ui.STONE))
     if found.detail:
         lines.append(ui.paint(f"    {found.detail}", ui.STONE))
+    if found.recipe:
+        lines.append(ui.paint(f"    how: {found.recipe}", ui.STONE_LIGHT))
     return lines
 
 
@@ -125,6 +129,7 @@ def _ticket(written_id: str, found: Finding, day: str) -> str:
         f"{found.why}{confirm} Source: {found.source}. Done when `ion repo score --rule "
         f"{found.rule}` "
         "passes and the checks stay green (`/repo:modernize`).",
+        *(["", f"How: {found.recipe}"] if found.recipe else []),
     ]
     if where:
         lines += ["", where]
