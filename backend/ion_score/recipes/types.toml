@@ -1,0 +1,79 @@
+# Recipes of the typing rules: how to close each gap the same way in every session. Data only,
+# read by `recipe.py`; the minutes are hand-set estimates.
+
+[STRICT-TYPING]
+summary = "Nothing checks the Python types before the code runs."
+risk = "refactor"
+minutes = 45
+steps = [
+  "Turn the type checker's strict mode on: `[tool.mypy] strict = true` (or `typeCheckingMode = \"strict\"` for pyright) in `pyproject.toml`.",
+  "Run it; type the errors folder by folder, the core first. Never silence one without its code.",
+  "Add the type check to the CI next to the linter.",
+]
+passing = '''
+[tool.mypy]
+strict = true
+'''
+
+[STRICT-TS]
+summary = "TypeScript lets through errors its strict mode would stop."
+risk = "refactor"
+minutes = 30
+minutes_per_place = 10
+steps = [
+  "Set `\"strict\": true` in the `compilerOptions` of the tsconfig named (Nuxt: `typescript.strict` in `nuxt.config`).",
+  "Run the type check and fix each error by narrowing, never with `any` or `!`.",
+]
+passing = '''
+{ "compilerOptions": { "strict": true } }
+'''
+
+[NO-ANY]
+summary = "Some values are not type-checked at all (`any`)."
+risk = "refactor"
+minutes = 5
+minutes_per_place = 5
+after = ["STRICT-TS"]
+steps = [
+  "Replace `any` with the real type when the value has one (look at what reads it).",
+  "Where the value really is unknown (parsed JSON, a caught error): `unknown`, then narrow before use.",
+]
+passing = '''
+function read(raw: string): unknown {
+  return JSON.parse(raw)
+}
+'''
+seen = ':\s*unknown\b'
+seen_in = ["**/*.ts", "**/*.tsx", "**/*.vue"]
+
+[TS-EXPECT-ERROR]
+summary = "Some type errors are hidden for ever, even once they are gone."
+risk = "refactor"
+minutes = 5
+minutes_per_place = 1
+steps = [
+  "Replace `@ts-ignore` with `@ts-expect-error` and say why on the same line.",
+  "If the type check then reports an unused directive, delete the line.",
+]
+passing = '''
+// @ts-expect-error the library's types miss this overload
+client.send(payload)
+'''
+seen = '@ts-expect-error'
+seen_in = ["**/*.ts", "**/*.tsx", "**/*.vue"]
+
+[TYPE-IGNORE-CODES]
+summary = "Some silenced type errors hide every other error on their line."
+risk = "refactor"
+minutes = 5
+minutes_per_place = 2
+after = ["STRICT-TYPING"]
+steps = [
+  "Remove the ignore, run the type checker, read the error code it prints.",
+  "Fix the type if it is cheap; otherwise `# type: ignore[code]`.",
+]
+passing = '''
+import legacy  # type: ignore[import-untyped]
+'''
+seen = '#\s*type:\s*ignore\['
+seen_in = ["**/*.py"]

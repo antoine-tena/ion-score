@@ -52,8 +52,26 @@ uv tool install --editable backend   # depuis la racine : la commande sur tout l
 - `ion-score grid [ID]` : les règles tenues pour les meilleures, avec leurs sources (`--theme`,
   `--scope`, `--level`).
 - `ion-score grade [chemin]` : la note d'un dépôt face à la grille (`--json`, `--badge`, `--all`,
-  `--roadmap [--write]`, `--rule ID`, `--against REF`, `--online`) ; `--fix` note, ferme par
-  script ce qui peut l'être (`fix`), puis note la branche produite.
+  `--roadmap [--write]`, `--rule ID`, `--against REF`, `--online`) ; `--fix` note, ferme
+  par script ce qui peut l'être (`fix`), puis note la branche produite. `--write` crée un fichier
+  par écart dans `docs/backlog/tickets/` (ou écrit dans `docs/backlog/backlog.md` tant qu'il
+  existe).
+- La roadmap (`ion-score grade --roadmap`) donne ce qu'aucun script ne ferme, dans l'ordre :
+  les prérequis (les tests avant un changement de comportement), les écarts sûrs avant ceux à
+  confirmer, puis le moins cher. Chaque écart a sa recette, son risque, ses minutes et ses jetons.
+  - `--for-claude` : un paquet de contexte par écart (pourquoi, recette, exemple qui passe, les
+    lieux avec cinq lignes autour, commande de preuve), compté en jetons ; `--roadmap --json` : les
+    mêmes paquets en JSON. Les lieux d'un secret sont nommés, jamais cités.
+  - `--budget 2h` : les écarts qui rapportent le plus de points dans une session.
+  - `--write-issues` : une issue par écart sur GitHub (`gh`) ou GitLab (`glab`), montrée d'abord,
+    créée sur ton oui (`--yes`, `--dry-run`). Sur un dépôt public, les failles de sécurité n'y vont
+    pas ; les petits écarts d'un dépôt public sous licence sont marqués `good first issue` (trois
+    ouverts au plus).
+  - `--write-agents` : `docs/roadmap-agents.md`, la roadmap pour n'importe quel agent.
+
+  Les minutes sont des estimations écrites à la main dans chaque recette ; les jetons comptent le
+  paquet (caractères / 4), chaque fichier cité lu une fois, et 300 écrits par lieu. La relecture de
+  la conversation à chaque tour n'est pas comptée : ces chiffres ordonnent, ils ne facturent rien.
 - `ion-score fix [chemin]` : ferme par script les écarts qu'un script sait fermer, un commit par
   règle sur une branche `ion-repo/fix-<date>`, ton arbre intact. `--rule ID` (répétable, ou
   `ID,ID`) les seules règles à fermer, `--skip ID` celles à laisser ; `--dry-run` le plan et le

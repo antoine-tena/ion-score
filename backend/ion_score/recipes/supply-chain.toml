@@ -1,0 +1,116 @@
+# Recipes of the dependency and supply-chain rules.
+
+[DEPENDABOT-ALERTS]
+summary = "Nobody is told when a dependency becomes vulnerable."
+risk = "decision"
+minutes = 5
+sensitive = true
+steps = [
+  "A setting of the repo on GitHub, the user's to turn on: give them the link to Settings, Code security.",
+  "Enable Dependabot alerts and security updates.",
+]
+
+[DEPENDENCY-UPDATES]
+summary = "Dependencies age until an update becomes a project."
+risk = "config"
+minutes = 15
+steps = [
+  "Add `.github/dependabot.yml` with one entry per ecosystem and folder, weekly, grouped.",
+]
+passing = '''
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /backend
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+'''
+
+[UPDATE-COOLDOWN]
+summary = "A broken new version is proposed the day it comes out."
+risk = "config"
+minutes = 5
+after = ["DEPENDENCY-UPDATES"]
+steps = [
+  "Add `cooldown: { default-days: 7 }` to each Dependabot entry (Renovate: `minimumReleaseAge`).",
+]
+passing = '''
+cooldown: { default-days: 7 }
+'''
+
+[IMAGES-BY-DIGEST]
+summary = "The base image can change under your feet."
+risk = "config"
+minutes = 5
+minutes_per_place = 3
+steps = [
+  "Get each tag's digest (`podman pull`, then `podman inspect`) and write `image:tag@sha256:…`.",
+  "Let the update bot move the digests from then on.",
+]
+passing = '''
+FROM node:24-trixie-slim@sha256:<64 hex digits>
+'''
+seen = '@sha256:[0-9a-f]{64}'
+seen_in = ["**/Containerfile", "**/Dockerfile", "**/compose*.y*ml"]
+
+[LOCKED-DEPENDENCIES]
+summary = "Each install may get different versions from the last."
+risk = "config"
+minutes = 15
+minutes_per_place = 10
+steps = [
+  "Write the lockfile next to each manifest (`uv lock`, `pnpm install --lockfile-only`) and commit it.",
+  "Make the CI install frozen (`uv sync --frozen`, `pnpm install --frozen-lockfile`).",
+]
+passing = '''
+uv sync --frozen
+'''
+
+[NO-OBSOLETE-BACKPORTS]
+summary = "An old copy of a built-in library can break installs."
+risk = "config"
+minutes = 5
+minutes_per_place = 3
+steps = [
+  "Remove the package from the manifest and lock again; imports keep working from the standard library.",
+]
+
+[PINNED-ACTIONS]
+summary = "The CI runs code that its author can change at any time."
+risk = "config"
+minutes = 5
+minutes_per_place = 2
+steps = [
+  "Replace each tag by the full commit SHA it points to, the tag kept in a comment.",
+  "Resolve a SHA with `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`, never from memory.",
+]
+passing = '''
+- uses: actions/checkout@<40 hex digits> # v5
+'''
+seen = 'uses:\s*[^@\s]+@[0-9a-f]{40}'
+seen_in = [".github/workflows/*.yml", ".github/workflows/*.yaml"]
+
+[SUPPORTED-RUNTIMES]
+summary = "The language version in use gets no more security fixes."
+risk = "behaviour"
+minutes = 45
+minutes_per_place = 5
+steps = [
+  "Move to a version still supported, the same everywhere: images, CI, `.python-version`, `.nvmrc`, `engines`.",
+  "Lock again and run the tests; removed standard-library modules show there.",
+]
+
+[VULNERABILITY-AUDIT]
+summary = "Known security holes in dependencies go unnoticed."
+risk = "config"
+minutes = 20
+after = ["LOCKED-DEPENDENCIES", "CI-PRESENT"]
+steps = [
+  "Add an audit of the lockfiles to the CI (`uv audit`, `pnpm audit --prod`), failing on high and critical.",
+  "Fix or note what it finds before the job goes in.",
+]
+passing = '''
+- run: uv audit
+'''
+seen = '\b(uv audit|pip-audit|pnpm audit|osv-scanner)\b'
+seen_in = [".github/workflows/*.yml", ".github/workflows/*.yaml"]

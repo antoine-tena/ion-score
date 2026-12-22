@@ -1,0 +1,108 @@
+# Recipes of the CI rules.
+
+[CI-PRESENT]
+summary = "No check runs when the code changes."
+risk = "config"
+minutes = 30
+steps = [
+  "Write one workflow running on push and pull request: install, lint, tests, with the commands the README gives.",
+  "Pin every action to a full commit SHA and set `permissions: contents: read`.",
+]
+passing = '''
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+'''
+
+[LINT-IN-CI]
+summary = "The linter only runs on whoever remembers to run it."
+risk = "config"
+minutes = 20
+after = ["CI-PRESENT", "PYTHON-LINTER", "JS-LINTER"]
+steps = [
+  "Add the linter's command to the existing CI, as its own step or job.",
+  "Run it first on the machine: a red linter is fixed before the job goes in.",
+]
+passing = '''
+- run: uv run ruff check .
+'''
+seen = '^\s*-?\s*run:.*\b(ruff|eslint|biome|oxlint)\b'
+seen_in = [".github/workflows/*.yml", ".github/workflows/*.yaml"]
+
+[PULL-REQUEST-TARGET]
+summary = "A pull request from a stranger could reach the repo's secrets."
+risk = "behaviour"
+minutes = 10
+minutes_per_place = 20
+sensitive = true
+steps = [
+  "Read what the workflow does with the pull request's code. It never checks it out nor runs it: a false positive, to waive.",
+  "Otherwise move to `pull_request`, or split: build unprivileged, comment from a `workflow_run` job.",
+]
+passing = '''
+on: pull_request
+'''
+
+[WORKFLOW-INJECTION]
+summary = "Text written by a stranger can run as a command in the CI."
+risk = "config"
+minutes = 5
+minutes_per_place = 10
+sensitive = true
+steps = [
+  "Move each `${{ github.event… }}` used in `run:` or `script:` into the step's `env:`.",
+  "Read it as a quoted shell variable (`\"$TITLE\"`), or `process.env` in a script.",
+]
+passing = '''
+env:
+  TITLE: ${{ github.event.pull_request.title }}
+run: echo "$TITLE"
+'''
+
+[WORKFLOW-PERMISSIONS]
+summary = "The CI token may be able to write to the whole repo."
+risk = "config"
+minutes = 5
+minutes_per_place = 5
+sensitive = true
+steps = [
+  "Add `permissions: contents: read` at the top of the workflow.",
+  "A job that publishes or comments adds only the scope it needs, at job level.",
+]
+passing = '''
+permissions:
+  contents: read
+'''
+seen = '^permissions:'
+seen_in = [".github/workflows/*.yml", ".github/workflows/*.yaml"]
+
+[TESTS-IN-CI]
+summary = "The tests do not run when the code changes."
+risk = "config"
+minutes = 20
+after = ["TESTS-PRESENT", "CI-PRESENT"]
+steps = [
+  "Add the test command to the CI, with the services it needs (database container).",
+  "Run it on the machine first: a red test is fixed or reported before the job goes in.",
+]
+passing = '''
+- run: uv run pytest -q
+'''
+seen = '^\s*-?\s*run:.*\b(pytest|vitest|jest|manage\.py test)\b'
+seen_in = [".github/workflows/*.yml", ".github/workflows/*.yaml"]
+
+[TESTS-PRESENT]
+summary = "Nothing proves that a change breaks nothing."
+risk = "config"
+minutes = 45
+steps = [
+  "Write characterization tests of the main journeys, pinning what the code does today.",
+  "Change no production code; a behaviour that looks wrong is noted, not fixed.",
+]
+passing = '''
+def test_a_total_adds_every_line() -> None:
+    assert total([Line(200), Line(50)]) == 250
+'''
