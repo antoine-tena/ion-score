@@ -52,6 +52,9 @@ def add_score_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--against", metavar="REF", help="the change since a commit (a pull request's base)"
     )
+    from ion_score import roadmap_command
+
+    roadmap_command.add_arguments(parser)
 
 
 def add_fix_arguments(parser: argparse.ArgumentParser) -> None:
@@ -77,7 +80,10 @@ def run_grid(arguments: argparse.Namespace, out: TextIO) -> None:
 
 
 def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
-    """`ask`: who says yes to reporting the gaps upstream; None outside a person's terminal."""
+    """`ask`: who says yes to reporting the gaps upstream or writing issues; None outside a
+    person's terminal."""
+    from ion_score import roadmap_command
+
     root = arguments.path.resolve()
     if not root.is_dir():
         raise IonError(f"no folder {arguments.path}")
@@ -92,8 +98,8 @@ def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
 
         with fix.scratch_worktree(root, "--detach", ref=arguments.against) as copy:
             _write(out, score.compared(score.score_repo(copy), report))
-    elif arguments.rule or arguments.roadmap:
-        _run_roadmap(arguments, root, report, out)
+    elif arguments.rule or roadmap_command.wanted(arguments):
+        _run_roadmap(arguments, root, report, out, ask)
     elif arguments.json:
         _write(out, [score.as_json(report)])
     elif arguments.badge:
@@ -106,9 +112,9 @@ def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
 
 
 def _run_roadmap(
-    arguments: argparse.Namespace, root: Path, report: score.Report, out: TextIO
+    arguments: argparse.Namespace, root: Path, report: score.Report, out: TextIO, ask: Ask
 ) -> None:
-    from ion_score import roadmap
+    from ion_score import roadmap, roadmap_command
 
     if arguments.rule:
         found = score.rule_finding(report, arguments.rule)
@@ -116,11 +122,7 @@ def _run_roadmap(
         if found is not None and roadmap.is_open(found):
             raise roadmap.still_open(found)
         return
-    if arguments.write:
-        written = roadmap.write_tickets(root, report)
-        where = roadmap.destination(root)
-        _write(out, [f"{len(written)} ticket(s) written in {where}: {', '.join(written)}"])
-    _write(out, roadmap.screen(report))
+    roadmap_command.run(arguments, root, report, out, ask)
 
 
 def run_fix(arguments: argparse.Namespace) -> None:

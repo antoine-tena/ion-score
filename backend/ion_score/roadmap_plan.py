@@ -53,6 +53,7 @@ class Item:
     batches: tuple[Batch, ...]
     good_first_issue: bool
     truncated: bool  # the detector stops listing places there: more may show afterwards
+    source: str = ""  # the rule's first source
 
     @property
     def rule(self) -> str:
@@ -107,6 +108,7 @@ def _item(
         batches=batches,
         good_first_issue=open_source and _is_good_first(pack, minutes),
         truncated=len(gap.locations) >= detectors.MAX_LOCATIONS,
+        source=gap.source,
     )
 
 
