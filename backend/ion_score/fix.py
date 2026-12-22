@@ -15,7 +15,6 @@ throwaway worktree, the repo untouched; with `--verify` the checks judge each co
 """
 
 import datetime
-import re
 import shutil
 import subprocess
 import tempfile
@@ -30,7 +29,15 @@ import yaml
 from ion_score import checks, detectors, score, show, ui
 from ion_score.facts import read_repo
 from ion_score.fix_report import CLOSED as CLOSED
-from ion_score.fix_report import FIXED, PARTIAL, REVERTED, UNCHANGED, FixReport, summary
+from ion_score.fix_report import (
+    FIX_SUBJECT,
+    FIXED,
+    PARTIAL,
+    REVERTED,
+    UNCHANGED,
+    FixReport,
+    summary,
+)
 from ion_score.fix_report import Outcome as Outcome
 from ion_score.fixers import FIXERS, Fixer
 from ion_score.fixers.keepers import KEEPERS, Keeper
@@ -47,8 +54,6 @@ LEGACY_SCRATCH = Path.home() / ".cache" / "kiln" / "worktrees"
 # dependencies (linked) and the local settings (copied). Python's are made by `uv run` itself.
 LINKED = ("node_modules",)
 COPIED = (".env", ".env.local")
-# A commit of `ion repo fix`: a branch holding only these is updated rather than doubled.
-FIX_SUBJECT = re.compile(r"^fix\([A-Z0-9-]+\): ")
 
 
 @dataclass(frozen=True)

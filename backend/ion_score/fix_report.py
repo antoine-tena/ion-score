@@ -2,12 +2,15 @@
 the summary panel and as `--json`."""
 
 import json
+import re
 from dataclasses import asdict, dataclass
 
 # The version of the `--json` output; it only goes up when a field changes meaning or leaves.
 SCHEMA = 1
 FIXED, PARTIAL, REVERTED, UNCHANGED = "fixed", "partial", "reverted", "unchanged"
 CLOSED = "closed by an earlier converter"
+# A commit of `ion repo fix`: a branch holding only these is updated rather than doubled.
+FIX_SUBJECT = re.compile(r"^fix\([A-Z0-9-]+\): ")
 
 
 @dataclass(frozen=True)

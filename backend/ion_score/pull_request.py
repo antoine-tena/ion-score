@@ -13,12 +13,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from ion_score.fix_report import FIX_SUBJECT
 from ion_score.shell import INSTALL_HINTS, IonError
 
 REMOTE = "origin"
 NETWORK_TIMEOUT_SECONDS = 120
-# A commit of `ion repo fix`: a branch holding only these is updated rather than doubled.
-FIX_SUBJECT = re.compile(r"^fix\([A-Z0-9-]+\): ")
 STANDARD_URL = "https://github.com/antoine-tena/ion-repo/blob/develop/docs/reference.md"
 INTRO = (
     f"Each commit closes a rule of [the Ion standard]({STANDARD_URL}), proven: its rule passes"
