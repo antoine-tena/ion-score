@@ -1,0 +1,128 @@
+# Recipes of the security rules. `sensitive`: never published as a public issue. `quote = false`:
+# the places hold secrets, a context pack names them without quoting them.
+
+[DJANGO-ALLOWED-HOSTS]
+summary = "The site answers to any host name, which lets links be forged."
+risk = "behaviour"
+minutes = 15
+sensitive = true
+steps = [
+  "Find the host names the site is served on (deployment files, CI, README). If none says, ask the user.",
+  "Read them from the environment, with no wildcard as default.",
+]
+passing = '''
+ALLOWED_HOSTS = os.environ["ALLOWED_HOSTS"].split(",")
+'''
+seen = '^ALLOWED_HOSTS\s*=\s*(os\.environ|env\b|env\()'
+seen_in = ["**/settings*.py", "**/settings/*.py"]
+
+[DJANGO-DEBUG-OFF]
+summary = "Error pages may show the code and settings to anyone."
+risk = "behaviour"
+minutes = 10
+sensitive = true
+steps = [
+  "Make `DEBUG` false unless the environment says otherwise.",
+  "Set the variable where the project is developed (`.env.example`, compose file) so local work is unchanged.",
+]
+passing = '''
+DEBUG = os.environ.get("DEBUG") == "1"
+'''
+seen = '^DEBUG\s*=\s*(os\.environ|env\b|env\()'
+seen_in = ["**/settings*.py", "**/settings/*.py"]
+
+[DJANGO-SECRET-KEY]
+summary = "The key that signs sessions is written in the code."
+risk = "decision"
+minutes = 20
+sensitive = true
+quote = false
+steps = [
+  "Read `SECRET_KEY` from the environment, with no default in production settings.",
+  "The committed key is compromised: ask the user before rotating it (sessions and reset links die).",
+]
+passing = '''
+SECRET_KEY = os.environ["SECRET_KEY"]
+'''
+
+[NO-TRACKED-ENV]
+summary = "A file holding secrets is committed in the repo."
+risk = "decision"
+minutes = 15
+sensitive = true
+quote = false
+steps = [
+  "`git rm --cached` the file, add it to `.gitignore`, commit an `.env.example` with names and no value.",
+  "Its values are compromised: ask the user to rotate them; never rewrite history without their yes.",
+]
+passing = '''
+.env
+!.env.example
+'''
+
+[FORGE-SECRET-SCANNING]
+summary = "GitHub does not block a pushed secret."
+risk = "decision"
+minutes = 5
+sensitive = true
+steps = [
+  "A setting of the repo on GitHub, the user's to turn on: give them the link to Settings, Code security.",
+  "Enable secret scanning and push protection.",
+]
+
+[PRIVATE-VULN-REPORTING]
+summary = "A flaw can only be reported in public."
+risk = "decision"
+minutes = 5
+sensitive = true
+steps = [
+  "A setting of the repo on GitHub, the user's to turn on: give them the link to Settings, Code security.",
+  "Enable private vulnerability reporting and say it in `SECURITY.md`.",
+]
+
+[SECRET-SCAN]
+summary = "Nothing stops a secret before it is published."
+risk = "config"
+minutes = 15
+sensitive = true
+steps = [
+  "Add a secret scanner (gitleaks) to the pre-commit hooks or the CI, pinned.",
+  "Run it once on the whole history; a finding is the user's to rotate.",
+]
+passing = '''
+- repo: https://github.com/gitleaks/gitleaks
+  rev: v8.28.0  # pin the current release by its commit
+  hooks:
+    - id: gitleaks
+'''
+
+[NO-V-HTML]
+summary = "Raw HTML is shown on screen, a way for scripts to get in."
+risk = "behaviour"
+minutes = 5
+minutes_per_place = 15
+sensitive = true
+steps = [
+  "Follow where the value comes from. Constant or built by the app: a false positive, to waive.",
+  "User or third-party text: render it as text, or sanitize it (DOMPurify) in one helper and test it.",
+]
+passing = '''
+<p>{{ comment.body }}</p>
+'''
+
+[SQL-PARAMETERS]
+summary = "A database query is built by gluing text, open to injection."
+risk = "refactor"
+minutes = 5
+minutes_per_place = 10
+sensitive = true
+steps = [
+  "Pass every value as a parameter of `execute` (`%s` placeholders, never an f-string).",
+  "A table or column name cannot be a parameter: check it against a closed list, then quote it.",
+  "A test with a quote and a `;` in the value.",
+]
+passing = '''
+cursor.execute("SELECT * FROM orders WHERE customer_id = %s", [customer_id])
+'''
+seen = '''\.execute\(\s*["'][^"'\n]*%s[^"'\n]*["']\s*,'''
+seen_in = ["**/*.py"]

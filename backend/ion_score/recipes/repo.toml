@@ -1,0 +1,48 @@
+# Recipes of the rules on the repo itself: docs, map, forge, data.
+
+[README]
+summary = "Nobody can tell what the project is or how to run it."
+risk = "config"
+minutes = 30
+steps = [
+  "Say what the project does, then how to install, run and test it, with commands you ran.",
+]
+passing = '''
+# orders
+Takes the shop's orders. Run: `uv run python manage.py runserver`. Tests: `uv run pytest`.
+'''
+
+[REPO-MAP]
+summary = "Every newcomer has to search the folders to find anything."
+risk = "config"
+minutes = 30
+steps = [
+  "Add a `## Map` section: one line per folder or entry point saying what lives there.",
+  "List only what exists; keep it short.",
+]
+passing = '''
+## Map
+- `backend/orders/`: models, services and views of the orders.
+'''
+
+[PROTECTED-BRANCH]
+summary = "The history of the main branch can be erased by one command."
+risk = "decision"
+minutes = 5
+steps = [
+  "A setting of the repo on GitHub, the user's to turn on: give them the link to Settings, Rules.",
+  "A ruleset on the default branch that blocks force pushes and deletion.",
+]
+
+[MIGRATIONS]
+summary = "A database change exists in the code but would be missing in production."
+risk = "behaviour"
+minutes = 10
+minutes_per_place = 10
+steps = [
+  "`makemigrations` for the app, then read the SQL (`sqlmigrate`): no data lost, no long lock.",
+  "A column removed or a type changed is the user's decision.",
+]
+passing = '''
+uv run python manage.py makemigrations --check
+'''

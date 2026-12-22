@@ -1,0 +1,80 @@
+# Recipes of the code rules.
+
+[BARE-EXCEPT]
+summary = "Some errors are swallowed silently, the stop signal included."
+risk = "behaviour"
+minutes = 5
+minutes_per_place = 5
+steps = [
+  "Read what the `try` block can raise and name those exceptions after `except`.",
+  "Where everything must be caught: `except Exception:`, logged with its traceback or re-raised.",
+]
+passing = '''
+try:
+    total = int(raw)
+except ValueError:
+    total = 0
+'''
+seen = '^\s*except\s+\(?[A-Z]\w*(Error|Exit|DoesNotExist)\b'
+seen_in = ["**/*.py"]
+
+[JS-LINTER]
+summary = "No tool looks for bugs in the JavaScript."
+risk = "config"
+minutes = 30
+steps = [
+  "Add ESLint's flat config (the framework's preset) or Biome, as a dev dependency.",
+  "Run it; fix what is safe, turn off with a reason what the project does on purpose.",
+]
+passing = '''
+// eslint.config.mjs
+import js from '@eslint/js'
+export default [js.configs.recommended]
+'''
+
+[NAIVE-DATETIMES]
+summary = "Some dates have no time zone, so two servers read them differently."
+risk = "behaviour"
+minutes = 10
+minutes_per_place = 8
+steps = [
+  "Django: `timezone.now()`; elsewhere `datetime.now(UTC)`. Calendar days in the business time zone.",
+  "Follow the value: what it is compared with or stored beside must be aware too.",
+  "A test at a day boundary.",
+]
+passing = '''
+from datetime import UTC, datetime
+
+created_at = datetime.now(UTC)
+'''
+seen = 'datetime\.now\((tz=)?(UTC|datetime\.UTC|timezone\.utc|ZoneInfo)|timezone\.now\(\)'
+seen_in = ["**/*.py"]
+
+[NOQA-CODES]
+summary = "Some silenced warnings hide every other warning on their line."
+risk = "config"
+minutes = 5
+minutes_per_place = 2
+after = ["PYTHON-LINTER"]
+steps = [
+  "Remove the `# noqa`, run the linter, read the rule it names.",
+  "Fix it if cheap; otherwise `# noqa: CODE`.",
+]
+passing = '''
+from legacy import *  # noqa: F403
+'''
+seen = '#\s*noqa\s*:\s*[A-Z]+\d'
+seen_in = ["**/*.py"]
+
+[PYTHON-LINTER]
+summary = "No tool looks for bugs in the Python."
+risk = "config"
+minutes = 20
+steps = [
+  "Add ruff (`uv add --dev ruff`) and its `[tool.ruff]` table.",
+  "Run it; apply the safe fixes alone in their commit.",
+]
+passing = '''
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+'''

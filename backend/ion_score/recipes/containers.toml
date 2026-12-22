@@ -1,0 +1,64 @@
+# Recipes of the container rules.
+
+[CURRENT-DEBIAN]
+summary = "The images are built on a system that gets no more security fixes."
+risk = "behaviour"
+minutes = 20
+minutes_per_place = 5
+steps = [
+  "Move each `FROM` to the `trixie` variant of the same image and re-pin its digest.",
+  "Build the image and start it: renamed system packages show there.",
+]
+passing = '''
+FROM python:3.14-slim-trixie
+'''
+
+[HARDENED-CONTAINERS]
+summary = "A broken-into service could reach more than it needs."
+risk = "behaviour"
+minutes = 20
+minutes_per_place = 10
+steps = [
+  "Per service: `read_only: true`, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`.",
+  "Start the stack and read the logs: give a `tmpfs` or one capability back where it fails.",
+]
+passing = '''
+read_only: true
+cap_drop: [ALL]
+security_opt: [no-new-privileges:true]
+'''
+seen = '^\s*read_only:\s*true'
+seen_in = ["**/compose*.y*ml", "**/docker-compose*.y*ml"]
+
+[NON-ROOT-CONTAINERS]
+summary = "A service runs with full rights inside its container."
+risk = "behaviour"
+minutes = 15
+minutes_per_place = 10
+steps = [
+  "Create a user in the final stage, give it the folders it writes (`--chown`), then `USER`.",
+  "Ports under 1024 and mounted volumes: check they still work.",
+]
+passing = '''
+RUN useradd --system app
+USER app
+'''
+seen = '^USER\s+(?!root\b|0\b)\S+'
+seen_in = ["**/Containerfile", "**/Dockerfile", "**/*.Dockerfile", "**/Dockerfile.*"]
+
+[HEALTH-PROBES]
+summary = "Nothing can tell when a service is stuck and restart it."
+risk = "behaviour"
+minutes = 15
+minutes_per_place = 10
+steps = [
+  "Declare a check that calls what the service serves (an HTTP health route, `pg_isready`).",
+  "Start the stack and watch it become healthy.",
+]
+passing = '''
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+  interval: 30s
+'''
+seen = '^\s*(HEALTHCHECK\s|healthcheck:|HealthCmd=)'
+seen_in = ["**/Containerfile", "**/Dockerfile", "**/compose*.y*ml", "**/docker-compose*.y*ml"]
