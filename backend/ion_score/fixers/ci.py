@@ -3,6 +3,7 @@
 Each edits text in place, line by line, so that comments and layout stay as the repo wrote
 them; YAML is only parsed to read, never dumped back."""
 
+import contextlib
 import json
 import re
 from pathlib import PurePosixPath
@@ -12,6 +13,8 @@ import yaml
 from ion_score.detectors import CONTAINER_FILES, WORKFLOWS
 from ion_score.facts import Repo
 from ion_score.fixers import Fixer, register, resolve
+from ion_score.fixers.precommit import PRE_COMMIT, add_hook
+from ion_score.shell import IonError
 
 # pnpm 11+ fails on a dependency's build script that `allowBuilds` (pnpm-workspace.yaml) does not
 # list (ERR_PNPM_IGNORED_BUILDS): a repo without that list skips them, as ion-repo's template does.
@@ -191,7 +194,6 @@ def add_permissions(repo: Repo) -> list[str]:
 
 
 GITLEAKS = "gitleaks/gitleaks"
-PRE_COMMIT = (".pre-commit-config.yaml", ".pre-commit-config.yml")
 
 
 def add_secret_scan(repo: Repo) -> list[str]:
@@ -199,16 +201,10 @@ def add_secret_scan(repo: Repo) -> list[str]:
     if any("gitleaks" in repo.text(name) for name in repo.matching(*PRE_COMMIT, *WORKFLOWS)):
         return []  # there already: a second run changes nothing
     version = resolve.latest_release(GITLEAKS)
-    for name in repo.matching(*PRE_COMMIT):
-        text = repo.text(name).rstrip("\n")
-        hook = (
-            f"\n  - repo: https://github.com/{GITLEAKS}\n    rev: {version}\n"
-            "    hooks:\n      - id: gitleaks\n"
-        )
-        if not re.search(r"(?m)^repos:", text):
-            continue
-        _write(repo, name, text + hook)
-        return [name]
+    if repo.matching(*PRE_COMMIT):
+        # A config the hook cannot be appended to: a workflow scans instead.
+        with contextlib.suppress(IonError):
+            return add_hook(repo, f"https://github.com/{GITLEAKS}", version, "gitleaks")
     checkout = resolve.latest_release("actions/checkout")
     sha = resolve.commit_of("actions/checkout", checkout)
     image = f"ghcr.io/gitleaks/gitleaks:{version}"

@@ -10,8 +10,11 @@ why = "A workflow token gets what it was given; the default is often write acces
 applies = ["github-actions"]
 detectable = "script"
 fixable = "script"
-fixer = "add_permissions"
 since = "0.4.2"
+
+[fix]
+converter = "add_permissions"
+safety = "unsafe"
 
 [detector]
 kind = "python"

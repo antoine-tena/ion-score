@@ -10,8 +10,10 @@ why = "A wildcard lets a forged Host header poison password reset links and cach
 applies = ["django"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = '''Read the hosts from the environment (`ALLOWED_HOSTS = os.environ["ALLOWED_HOSTS"].split(",")`), set it where the app is deployed and in `.env.example`.'''
 
 [detector]
 kind = "regex"

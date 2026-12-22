@@ -36,6 +36,11 @@ def add_score_arguments(parser: argparse.ArgumentParser) -> None:
     _add_path_argument(parser)
     parser.add_argument("--json", action="store_true", help="the report as JSON")
     parser.add_argument("--all", action="store_true", help="every rule and every location")
+    parser.add_argument(
+        "--fix",
+        action="store_true",
+        help="score, close by script what can be (ion repo fix), score again",
+    )
     parser.add_argument("--badge", action="store_true", help="a README badge (Markdown)")
     parser.add_argument(
         "--online",
@@ -57,7 +62,35 @@ def add_score_arguments(parser: argparse.ArgumentParser) -> None:
 def add_fix_arguments(parser: argparse.ArgumentParser) -> None:
     _add_path_argument(parser)
     parser.add_argument("--dry-run", action="store_true", help="the plan and the diff only")
-    parser.add_argument("--rule", help="only this rule (its ID)")
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="with --dry-run: the repo's checks judge each converter on the throwaway copy",
+    )
+    parser.add_argument(
+        "--rule",
+        type=_rule_list,
+        action="extend",
+        metavar="ID",
+        help="only these rules (repeat it, or ID,ID)",
+    )
+    parser.add_argument(
+        "--skip",
+        type=_rule_list,
+        action="extend",
+        metavar="ID",
+        help="leave these rules out (repeat it, or ID,ID)",
+    )
+    parser.add_argument(
+        "--json", action="store_true", help="the outcomes as JSON, the progress on stderr"
+    )
+    parser.add_argument(
+        "--pr", action="store_true", help="push the branch and open its pull request (gh)"
+    )
+
+
+def _rule_list(value: str) -> list[str]:
+    return [name for name in value.split(",") if name]
 
 
 def _add_path_argument(parser: argparse.ArgumentParser) -> None:
@@ -81,13 +114,19 @@ def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
     root = arguments.path.resolve()
     if not root.is_dir():
         raise IonError(f"no folder {arguments.path}")
+    if arguments.fix:
+        _refuse_with_fix(arguments)
     if arguments.online:
         from ion_score import forge
 
         score.refresh_end_of_life()
         forge.REFRESH = True
     report = score.score_repo(root)
-    if arguments.against:
+    if arguments.fix:
+        from ion_score import score_fix
+
+        score_fix.run(root, report, out, every=arguments.all, machine=arguments.json)
+    elif arguments.against:
         from ion_score import fix
 
         with fix.scratch_worktree(root, "--detach", ref=arguments.against) as copy:
@@ -103,6 +142,12 @@ def run_score(arguments: argparse.Namespace, ask: Ask, out: TextIO) -> None:
 
         _write(out, score.screen(report, every=arguments.all))
         gap_report.offer(root, report, ask)
+
+
+def _refuse_with_fix(arguments: argparse.Namespace) -> None:
+    others = ("badge", "roadmap", "write", "rule", "against")
+    if given := [name for name in others if getattr(arguments, name)]:
+        raise IonError(f"--fix does not go with --{given[0]}")
 
 
 def _run_roadmap(
@@ -124,10 +169,19 @@ def _run_roadmap(
     _write(out, roadmap.screen(report))
 
 
-def run_fix(arguments: argparse.Namespace) -> None:
-    from ion_score import fix
+def run_fix(arguments: argparse.Namespace, out: TextIO | None = None) -> None:
+    from ion_score import fix_command
 
-    fix.fix(arguments.path.resolve(), dry_run=arguments.dry_run, only=arguments.rule)
+    fix_command.run(
+        arguments.path.resolve(),
+        out or sys.stdout,
+        dry_run=arguments.dry_run,
+        verify=arguments.verify,
+        only=arguments.rule or (),
+        skip=arguments.skip or (),
+        machine=arguments.json,
+        open_pull_request=arguments.pr,
+    )
 
 
 def _write(out: TextIO, lines: list[str]) -> None:
@@ -166,7 +220,7 @@ def main(
             # Only a person at a terminal says yes: a script or a Claude session is never asked.
             run_score(arguments, input if is_interactive() else None, out)
         else:
-            run_fix(arguments)
+            run_fix(arguments, out)
     except IonError as error:
         err.write(f"{PROGRAM}: {error}\n")
         return EXIT_FAILURE

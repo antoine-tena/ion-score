@@ -10,8 +10,11 @@ why = "`@ts-expect-error` fails once the error is gone, so the silence never out
 applies = ["typescript"]
 detectable = "script"
 fixable = "script"
-fixer = "ts_expect_error"
 since = "0.4.2"
+
+[fix]
+converter = "ts_expect_error"
+safety = "safe"
 
 [detector]
 kind = "regex"

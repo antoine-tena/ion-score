@@ -10,8 +10,11 @@ why = "A linter catches the bugs reviewers miss, every time, for free."
 applies = ["python"]
 detectable = "script"
 fixable = "script"
-fixer = "add_ruff"
 since = "0.4.2"
+
+[fix]
+converter = "add_ruff"
+safety = "safe"
 
 [detector]
 kind = "python"

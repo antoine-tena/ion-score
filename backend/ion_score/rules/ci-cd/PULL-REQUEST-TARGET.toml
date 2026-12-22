@@ -10,8 +10,10 @@ why = "`pull_request_target` runs with the repo's secrets; checking out the fork
 applies = ["github-actions"]
 detectable = "approximate"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = "Use `pull_request` where the job runs the pull request's code; keep `pull_request_target` only for jobs that never check it out (labels, comments)."
 
 [detector]
 kind = "regex"

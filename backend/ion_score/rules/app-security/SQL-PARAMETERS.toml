@@ -10,8 +10,10 @@ why = "A value formatted into SQL is an injection waiting for the right input."
 applies = ["python"]
 detectable = "approximate"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = '''Pass values as query parameters (`cursor.execute("... WHERE id = %s", [value])`) or use the ORM; a table or column name comes from a fixed list, never from input.'''
 
 [detector]
 kind = "regex"

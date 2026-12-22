@@ -10,8 +10,10 @@ why = "A linter catches the bugs reviewers miss, every time, for free."
 applies = ["javascript"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = "Add ESLint (flat `eslint.config.mjs`, the framework's preset) or Biome with a `lint` script, run it, fix or configure what it reports, and run it in CI."
 
 [detector]
 kind = "file"

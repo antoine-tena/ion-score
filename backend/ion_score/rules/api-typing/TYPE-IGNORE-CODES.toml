@@ -10,8 +10,10 @@ why = "A bare ignore hides every type error on its line, including the next one.
 applies = ["python"]
 detectable = "script"
 fixable = "judgment"
-fixer = ""
 since = "0.4.2"
+
+[fix]
+recipe = "Give each `# type: ignore` the code the checker reports (`# type: ignore[arg-type]`), or remove it where the error is gone or can be fixed."
 
 [detector]
 kind = "regex"

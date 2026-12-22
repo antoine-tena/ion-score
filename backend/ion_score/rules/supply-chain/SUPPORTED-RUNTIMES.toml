@@ -10,8 +10,11 @@ why = "A runtime past its end of life gets no more security fixes."
 applies = []
 detectable = "script"
 fixable = "script"
-fixer = "move_runtimes"
 since = "0.4.2"
+
+[fix]
+converter = "move_runtimes"
+safety = "unsafe"
 
 [detector]
 kind = "python"

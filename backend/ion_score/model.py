@@ -53,6 +53,8 @@ PROFILES = ("solo", "association", "company", "university", "enterprise")
 # Who can find a gap, and who can close it (doctrine 5: the script first, Claude next).
 DETECTION = ("script", "approximate", "judgment")
 FIXING = ("script", "judgment")
+# As ruff marks its fixes: an unsafe one may change what the code or its deployment does.
+FIX_SAFETY = ("safe", "unsafe")
 # Weighed in this order, the most reliable first (doctrine, principle 3).
 SOURCE_KINDS = ("docs", "advisory", "study", "adoption", "blog")
 # An `adopt` rule whose sources were all checked longer ago is stale: the grid keeps up.
@@ -71,6 +73,18 @@ class Source:
 
 
 @dataclass(frozen=True)
+class Fix:
+    """How a rule's gap is closed, the `[fix]` block of its file: a converter of `ion repo
+    fix`, the ruff codes whose fixes close it, or a recipe written for Claude. A fix a script
+    applies says its `safety`."""
+
+    converter: str = ""
+    ruff: str = ""
+    recipe: str = ""
+    safety: str = ""
+
+
+@dataclass(frozen=True)
 class Rule:
     id: str
     title: str
@@ -85,7 +99,6 @@ class Rule:
     sources: tuple[Source, ...]
     applies: tuple[str, ...]  # facts the repo must have (`ion_score.facts`); empty: always
     detector: Mapping[str, object]
-    fixer: str  # name of a converter of `ion repo fix`; "" when only judgment fixes it
     since: str
     switch_when: str = ""
     charter_rule: str = ""  # the charter rule that enforces it in ion-repo's repos
@@ -96,6 +109,12 @@ class Rule:
     # to.
     advice: bool = False
     path: Path = Path()
+    fix: Fix = field(default_factory=Fix)
+
+    @property
+    def fixer(self) -> str:
+        """The converter of `ion repo fix` that closes the gap; "" when only judgment does."""
+        return self.fix.converter or (f"ruff:{self.fix.ruff}" if self.fix.ruff else "")
 
     @property
     def is_scored(self) -> bool:
@@ -117,8 +136,11 @@ def load_rule(path: Path) -> Rule:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as error:
         raise GridError(f"{path}: {error}") from error
+    if data.get("fixer"):
+        raise GridError(f"{path}: `fixer` is now `converter` in a [fix] block")
     try:
         scope = data["scope"]
+        fix = _fix(data.get("fix", {}))
         return Rule(
             id=str(data["id"]),
             title=str(data["title"]),
@@ -133,18 +155,43 @@ def load_rule(path: Path) -> Rule:
             sources=tuple(_source(source) for source in data.get("sources", [])),
             applies=tuple(map(str, data.get("applies", []))),
             detector=dict(data.get("detector", {})),
-            fixer=str(data.get("fixer", "")),
             since=str(data["since"]),
             switch_when=str(data.get("switch_when", "")),
             charter_rule=str(data.get("charter_rule", "")),
             detectable=str(data.get("detectable", "script")),
-            fixable=str(data.get("fixable", "script" if data.get("fixer") else "judgment")),
+            fixable=str(data.get("fixable", "script" if fix.converter or fix.ruff else "judgment")),
+            fix=fix,
             settings={str(key): str(value) for key, value in data.get("settings", {}).items()},
             advice=bool(data.get("advice", False)),
             path=path,
         )
     except (KeyError, TypeError) as error:
         raise GridError(f"{path}: missing or malformed field {error}") from error
+
+
+def _fix(data: Mapping[str, object]) -> Fix:
+    unknown = sorted(set(data) - {"converter", "ruff", "recipe", "safety"})
+    if unknown:
+        raise TypeError(f"[fix] {', '.join(unknown)}")
+    return Fix(**{key: str(value) for key, value in data.items()})
+
+
+def _fix_problems(rule: Rule) -> list[str]:
+    """A rule the score shows says how its gap is closed, in one way only."""
+    fix = rule.fix
+    ways = [way for way in (fix.converter, fix.ruff, fix.recipe) if way]
+    found = []
+    if len(ways) > 1:
+        found.append("[fix] holds one of converter, ruff or recipe")
+    if not ways and (rule.is_scored or rule.advice):
+        found.append("a rule the score shows needs a [fix]: converter, ruff or recipe")
+    if (fix.converter or fix.ruff) and fix.safety not in FIX_SAFETY:
+        found.append(f"[fix] safety {fix.safety!r} is not one of {', '.join(FIX_SAFETY)}")
+    if fix.recipe and fix.safety:
+        found.append("[fix] safety is for a fix a script applies")
+    if (fix.converter or fix.ruff) and rule.fixable != "script":
+        found.append('a rule a script fixes is not `fixable = "judgment"`')
+    return found
 
 
 def _source(data: Mapping[str, object]) -> Source:
@@ -183,6 +230,7 @@ def problems(rules: list[Rule], today: datetime.date | None = None) -> list[str]
             for profile in rule.profiles
             if profile not in PROFILES
         ]
+        found += [f"{where}: {problem}" for problem in _fix_problems(rule)]
         if (rule.scope == "universal") == bool(rule.scope_name):
             found.append(f"{where}: a universal scope has no name, the others have one")
         found += [
