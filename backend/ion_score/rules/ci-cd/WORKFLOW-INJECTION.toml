@@ -10,8 +10,11 @@ why = "A pull request title is attacker-controlled: expanded into `run:`, it bec
 applies = ["github-actions"]
 detectable = "script"
 fixable = "script"
-fixer = "move_to_env"
 since = "0.4.2"
+
+[fix]
+converter = "move_to_env"
+safety = "unsafe"
 
 [detector]
 kind = "python"
